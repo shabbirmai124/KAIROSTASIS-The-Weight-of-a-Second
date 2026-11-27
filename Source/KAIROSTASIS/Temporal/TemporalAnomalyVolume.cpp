@@ -60,7 +60,14 @@ void ATemporalAnomalyVolume::Tick(float DeltaTime)
 	{
 		if (UEntropyWorldSubsystem* EntropySys = World->GetSubsystem<UEntropyWorldSubsystem>())
 		{
-			EntropySys->UpdateTemporalZone(RegisteredZoneId, GetActorLocation(), RadiusCm, OscillatedScale);
+			if (ZoneShape == ETemporalZoneShape::Box)
+			{
+				EntropySys->UpdateBoxTemporalZone(RegisteredZoneId, GetActorLocation(), BoxExtentCm, OscillatedScale);
+			}
+			else
+			{
+				EntropySys->UpdateTemporalZone(RegisteredZoneId, GetActorLocation(), RadiusCm, OscillatedScale);
+			}
 		}
 	}
 }
@@ -120,11 +127,19 @@ void ATemporalAnomalyVolume::RefreshVisualBoundary()
 	// Engine BasicShapes Sphere/Cube have 100cm diameter (50cm radius)
 	if (ZoneShape == ETemporalZoneShape::Sphere)
 	{
+		if (UStaticMesh* SphereMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
+		{
+			BoundaryMesh->SetStaticMesh(SphereMesh);
+		}
 		const float UniformScale = RadiusCm / 50.0f;
 		BoundaryMesh->SetWorldScale3D(FVector(UniformScale));
 	}
 	else
 	{
+		if (UStaticMesh* CubeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+		{
+			BoundaryMesh->SetStaticMesh(CubeMesh);
+		}
 		BoundaryMesh->SetWorldScale3D(BoxExtentCm / 50.0);
 	}
 

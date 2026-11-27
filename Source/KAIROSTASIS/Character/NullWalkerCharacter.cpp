@@ -69,8 +69,21 @@ void ANullWalkerCharacter::BeginPlay()
 		{
 			PhaseResonator->ConfigureUpgradeState(KairoGI->GetSuitUpgrades());
 		}
-		KairoGI->OnSuitUpgradesChanged.AddUObject(this, &ANullWalkerCharacter::HandleSuitUpgradesUpdated);
+		SuitUpgradesDelegateHandle = KairoGI->OnSuitUpgradesChanged.AddUObject(this, &ANullWalkerCharacter::HandleSuitUpgradesUpdated);
 	}
+}
+
+void ANullWalkerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (SuitUpgradesDelegateHandle.IsValid())
+	{
+		if (UKairoGameInstance* KairoGI = GetGameInstance<UKairoGameInstance>())
+		{
+			KairoGI->OnSuitUpgradesChanged.Remove(SuitUpgradesDelegateHandle);
+		}
+		SuitUpgradesDelegateHandle.Reset();
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
 void ANullWalkerCharacter::PawnClientRestart()
@@ -380,7 +393,7 @@ void ANullWalkerCharacter::UpdateExtractionInteraction(float DeltaTime)
 
 			if (AKairoGameMode* GM = World->GetAuthGameMode<AKairoGameMode>())
 			{
-				GM->NotifyAmberMomentExtracted(45.0f);
+				GM->NotifyAmberMomentExtracted(NearestMoment->GetEscapeSequenceDurationSeconds());
 			}
 		}
 		else
@@ -388,6 +401,16 @@ void ANullWalkerCharacter::UpdateExtractionInteraction(float DeltaTime)
 			const int32 Pct = FMath::RoundToInt(NearestMoment->GetExtractionProgressAlpha() * 100.0f);
 			ActiveStatusBanner = FString::Printf(TEXT("EXTRACTING AMBER MOMENT... %d%%"), Pct);
 			StatusBannerTimer = 0.25f;
+		}
+	}
+	else
+	{
+		for (TActorIterator<AAmberMomentActor> It(World); It; ++It)
+		{
+			if (IsValid(*It) && !It->IsExtracted() && It->GetExtractionProgressAlpha() > 0.0f)
+			{
+				It->CancelExtractionProgress();
+			}
 		}
 	}
 }
@@ -645,6 +668,7 @@ void ANullWalkerCharacter::OnSlowStrideStarted(const FInputActionValue& Value)
 
 void ANullWalkerCharacter::OnSlowStrideCompleted(const FInputActionValue& Value)
 {
+	(void)Value;
 	if (UNullWalkerMovementComponent* MoveComp = Cast<UNullWalkerMovementComponent>(GetCharacterMovement()))
 	{
 		MoveComp->SetSlowStrideActive(false);
@@ -653,6 +677,7 @@ void ANullWalkerCharacter::OnSlowStrideCompleted(const FInputActionValue& Value)
 
 void ANullWalkerCharacter::OnFireStarted(const FInputActionValue& Value)
 {
+	(void)Value;
 	if (!bGameplayInputSuppressed && PhaseResonator)
 	{
 		PhaseResonator->SetPrimaryTriggerHeld(true);
@@ -661,6 +686,7 @@ void ANullWalkerCharacter::OnFireStarted(const FInputActionValue& Value)
 
 void ANullWalkerCharacter::OnFireCompleted(const FInputActionValue& Value)
 {
+	(void)Value;
 	if (PhaseResonator)
 	{
 		PhaseResonator->SetPrimaryTriggerHeld(false);
@@ -669,6 +695,7 @@ void ANullWalkerCharacter::OnFireCompleted(const FInputActionValue& Value)
 
 void ANullWalkerCharacter::OnBubbleStarted(const FInputActionValue& Value)
 {
+	(void)Value;
 	if (!bGameplayInputSuppressed && PhaseResonator)
 	{
 		PhaseResonator->SetHarmonicBubbleHeld(true);
@@ -677,6 +704,7 @@ void ANullWalkerCharacter::OnBubbleStarted(const FInputActionValue& Value)
 
 void ANullWalkerCharacter::OnBubbleCompleted(const FInputActionValue& Value)
 {
+	(void)Value;
 	if (PhaseResonator)
 	{
 		PhaseResonator->SetHarmonicBubbleHeld(false);
@@ -685,11 +713,13 @@ void ANullWalkerCharacter::OnBubbleCompleted(const FInputActionValue& Value)
 
 void ANullWalkerCharacter::OnInteractStarted(const FInputActionValue& Value)
 {
+	(void)Value;
 	bInteractHeld = !bGameplayInputSuppressed;
 }
 
 void ANullWalkerCharacter::OnInteractCompleted(const FInputActionValue& Value)
 {
+	(void)Value;
 	bInteractHeld = false;
 	if (UWorld* World = GetWorld())
 	{

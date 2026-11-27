@@ -101,6 +101,12 @@ void UKairoGameInstance::RequestAsyncSuitModuleInstall(const FSoftObjectPath& Mo
 		return;
 	}
 
+	if (ActiveModuleLoadHandle.IsValid())
+	{
+		ActiveModuleLoadHandle->CancelHandle();
+		ActiveModuleLoadHandle.Reset();
+	}
+
 	FStreamableManager& Streamable = UAssetManager::GetStreamableManager();
 	ActiveModuleLoadHandle = Streamable.RequestAsyncLoad(
 		ModuleAssetPath,

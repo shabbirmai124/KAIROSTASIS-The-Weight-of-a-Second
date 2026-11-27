@@ -63,6 +63,8 @@ namespace
 		{
 			FAutomationEditorCommonUtils::DestroyCurrentWorld();
 		}
+#else
+		(void)bCreatedEditorMap;
 #endif
 	}
 }
@@ -74,6 +76,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoTemporalZonePriorityTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	bool bCreatedMap = false;
 	UWorld* World = AcquireTestWorld(bCreatedMap);
 	TestNotNull(TEXT("Valid test world required"), World);
@@ -115,6 +118,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoRingBufferRewindTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	bool bCreatedMap = false;
 	UWorld* World = AcquireTestWorld(bCreatedMap);
 	TestNotNull(TEXT("Valid test world required"), World);
@@ -169,6 +173,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoStasisMomentumTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	bool bCreatedMap = false;
 	UWorld* World = AcquireTestWorld(bCreatedMap);
 	if (!World)
@@ -213,6 +218,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoHyperEntropyCollapseTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	bool bCreatedMap = false;
 	UWorld* World = AcquireTestWorld(bCreatedMap);
 	if (!World)
@@ -253,6 +259,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoGlassRainThresholdTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	const float SlowStrideDmg = UGlassRainSubsystem::EvaluateRelativeImpactDamage(155.0f, 0.0f, 0.016f, 280.0f);
 	const float SprintDmg = UGlassRainSubsystem::EvaluateRelativeImpactDamage(640.0f, 0.0f, 0.016f, 280.0f);
 	const float UnfrozenRainDmg = UGlassRainSubsystem::EvaluateRelativeImpactDamage(640.0f, 1.0f, 0.016f, 280.0f);
@@ -270,6 +277,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoProceduralPBRTexturesTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	const FKairoPBRTextureSet ConcreteSet = FKairoProceduralTextureLib::GenerateSurfaceTextureSet(GetTransientPackage(), EKairoSurfaceKind::BrutalistConcrete, 64);
 	const FKairoPBRTextureSet TitaniumSet = FKairoProceduralTextureLib::GenerateSurfaceTextureSet(GetTransientPackage(), EKairoSurfaceKind::BrushedTitanium, 64);
 
@@ -290,6 +298,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoAcousticDilationTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	float SlowPitch = 0.0f;
 	float SlowLowPass = 0.0f;
 	UKairoAcousticSubsystem::ComputeAcousticDilationParameters(0.05f, 1.0f, SlowPitch, SlowLowPass);
@@ -315,6 +324,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoSlateWidgetsTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	if (!FSlateApplication::IsInitialized())
 	{
 		AddInfo(TEXT("SlateApplication not initialized in headless runner; skipping Slate widget allocation."));
@@ -343,6 +353,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoMissionStateMachineTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	bool bCreatedMap = false;
 	UWorld* World = AcquireTestWorld(bCreatedMap);
 	if (!World)
@@ -377,6 +388,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoVaultDoorCollapseTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	bool bCreatedMap = false;
 	UWorld* World = AcquireTestWorld(bCreatedMap);
 	if (!World)
@@ -424,6 +436,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoProceduralMeshLibTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	bool bCreatedMap = false;
 	UWorld* World = AcquireTestWorld(bCreatedMap);
 	if (!World)
@@ -454,6 +467,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoSurfaceShelterMoralTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	bool bCreatedMap = false;
 	UWorld* World = AcquireTestWorld(bCreatedMap);
 	if (!World)
@@ -490,6 +504,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FKairoSaveGameRoundTripTest::RunTest(const FString& Parameters)
 {
+	(void)Parameters;
 	UKairoGameInstance* GI = NewObject<UKairoGameInstance>(GetTransientPackage());
 	TestNotNull(TEXT("KairoGameInstance constructed"), GI);
 	if (!GI)
@@ -511,5 +526,56 @@ bool FKairoSaveGameRoundTripTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Loaded buffer capacity matches saved upgrade"), ReloadedGI->GetSuitUpgrades().RewindBufferCapacitySnapshots, GI->GetSuitUpgrades().RewindBufferCapacitySnapshots);
 
 	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FKairoBoxZoneAndBufferResizeTest,
+	"Kairo.Temporal.BoxZoneUpdateAndRingBufferResize",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FKairoBoxZoneAndBufferResizeTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	bool bCreatedMap = false;
+	UWorld* World = AcquireTestWorld(bCreatedMap);
+	if (!World)
+	{
+		return false;
+	}
+
+	UEntropyWorldSubsystem* EntropySys = World->GetSubsystem<UEntropyWorldSubsystem>();
+	TestNotNull(TEXT("EntropyWorldSubsystem available"), EntropySys);
+	if (EntropySys)
+	{
+		EntropySys->ClearAllTemporalZones();
+		const int32 BoxId = EntropySys->RegisterBoxTemporalZone(FVector::ZeroVector, FVector(500.0, 500.0, 500.0), -1.0f, 3, 20.0f);
+		TestEqual(TEXT("Point at X=400 is initially inside 500cm box"), EntropySys->GetLocalTimeScaleAt(FVector(400.0, 0.0, 0.0)), -1.0f, 0.01f);
+
+		EntropySys->UpdateBoxTemporalZone(BoxId, FVector::ZeroVector, FVector(250.0, 250.0, 250.0), -2.0f);
+		TestEqual(TEXT("Point at X=100 receives updated -2.0x scale"), EntropySys->GetLocalTimeScaleAt(FVector(100.0, 0.0, 0.0)), -2.0f, 0.01f);
+		TestEqual(TEXT("Point at X=400 is now outside resized 250cm box"), EntropySys->GetLocalTimeScaleAt(FVector(400.0, 0.0, 0.0)), 1.0f, 0.01f);
+		EntropySys->RemoveTemporalZone(BoxId);
+	}
+
+	AActor* TestActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+	UStaticMeshComponent* MeshComp = NewObject<UStaticMeshComponent>(TestActor);
+	TestActor->SetRootComponent(MeshComp);
+	MeshComp->RegisterComponent();
+
+	UChronoPhysicsComponent* Chrono = NewObject<UChronoPhysicsComponent>(TestActor);
+	Chrono->RegisterComponent();
+	Chrono->SetTargetPrimitive(MeshComp);
+	for (int32 i = 0; i < 12; ++i)
+	{
+		MeshComp->SetWorldLocation(FVector(static_cast<double>(i) * 15.0, 0.0, 0.0));
+		Chrono->EvaluateChronoStep(1.0f / 60.0f, 1.0f);
+	}
+	Chrono->ConfigureRingBufferCapacity(900);
+	TestEqual(TEXT("Resizing ring-buffer preserves recorded snapshots"), Chrono->GetStoredSnapshotCount(), 12);
+	TestEqual(TEXT("Ring-buffer capacity updated to 900"), Chrono->GetMaxSnapshotCapacity(), 900);
+
+	TestActor->Destroy();
+	ReleaseTestWorld(bCreatedMap);
 	return true;
 }

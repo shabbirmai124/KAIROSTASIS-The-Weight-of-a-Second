@@ -28,6 +28,7 @@ void UMassGlassRainProcessor::ConfigureQueries(const TSharedRef<FMassEntityManag
 
 void UMassGlassRainProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context)
 {
+	(void)EntityManager;
 	UWorld* World = Context.GetWorld();
 	if (!World)
 	{
@@ -56,6 +57,10 @@ void UMassGlassRainProcessor::Execute(FMassEntityManager& EntityManager, FMassEx
 	const FVector FieldCenter = RainSys->GetFieldCenter();
 	const FVector HalfExtent = RainSys->GetFieldHalfExtent();
 	const float DeltaSeconds = Context.GetDeltaTimeSeconds();
+	const double MinX = FieldCenter.X - HalfExtent.X;
+	const double MaxX = FieldCenter.X + HalfExtent.X;
+	const double MinY = FieldCenter.Y - HalfExtent.Y;
+	const double MaxY = FieldCenter.Y + HalfExtent.Y;
 	const double MinZ = FieldCenter.Z - HalfExtent.Z;
 	const double MaxZ = FieldCenter.Z + HalfExtent.Z;
 	constexpr double PlayerHitRadiusSq = 95.0 * 95.0;
@@ -63,6 +68,7 @@ void UMassGlassRainProcessor::Execute(FMassEntityManager& EntityManager, FMassEx
 	TArray<FTransform>& TransformBuffer = RainSys->GetMutableInstanceTransformBuffer();
 	float AccumulatedFrameDamage = 0.0f;
 	float MaxImpactRelativeSpeed = 0.0f;
+	bool bAnyTransformDirty = false;
 
 	EntityQuery.ForEachEntityChunk(Context, [&](FMassExecutionContext& ChunkContext)
 	{
@@ -77,26 +83,32 @@ void UMassGlassRainProcessor::Execute(FMassEntityManager& EntityManager, FMassEx
 			const FGlassRainVelocityFragment& Vel = Velocities[i];
 			FGlassRainTimeScaleFragment& TimeScaleFrag = TimeScales[i];
 
+			const float PrevScale = TimeScaleFrag.LocalTimeScale;
+			const bool bWasFrozenNeedle = TimeScaleFrag.bIsFrozenNeedle;
 			const float LocalScale = EntropySys ? EntropySys->GetLocalTimeScaleAt(Pos.WorldPosition) : 1.0f;
 			TimeScaleFrag.LocalTimeScale = LocalScale;
 			TimeScaleFrag.bIsFrozenNeedle = (FMath::Abs(LocalScale) <= 0.15f);
+
+			bool bDropletChanged = (bWasFrozenNeedle != TimeScaleFrag.bIsFrozenNeedle) || !FMath::IsNearlyEqual(PrevScale, LocalScale, 0.01f);
 
 			if (!FMath::IsNearlyZero(LocalScale, 0.005f))
 			{
 				const float ClampedScale = FMath::Clamp(LocalScale, -10.0f, 10.0f);
 				Pos.WorldPosition += Vel.BaseVelocity * static_cast<double>(ClampedScale * DeltaSeconds);
 
-				if (Pos.WorldPosition.Z < MinZ)
-				{
-					Pos.WorldPosition.Z = MaxZ;
-				}
-				else if (Pos.WorldPosition.Z > MaxZ)
-				{
-					Pos.WorldPosition.Z = MinZ;
-				}
+				if (Pos.WorldPosition.X < MinX) { Pos.WorldPosition.X = MaxX; }
+				else if (Pos.WorldPosition.X > MaxX) { Pos.WorldPosition.X = MinX; }
+
+				if (Pos.WorldPosition.Y < MinY) { Pos.WorldPosition.Y = MaxY; }
+				else if (Pos.WorldPosition.Y > MaxY) { Pos.WorldPosition.Y = MinY; }
+
+				if (Pos.WorldPosition.Z < MinZ) { Pos.WorldPosition.Z = MaxZ; }
+				else if (Pos.WorldPosition.Z > MaxZ) { Pos.WorldPosition.Z = MinZ; }
+
+				bDropletChanged = true;
 			}
 
-			if (TransformBuffer.IsValidIndex(Pos.InstanceIndex))
+			if (bDropletChanged && TransformBuffer.IsValidIndex(Pos.InstanceIndex))
 			{
 				TransformBuffer[Pos.InstanceIndex].SetLocation(Pos.WorldPosition);
 				const float LengthStretch = TimeScaleFrag.bIsFrozenNeedle ? 0.24f : FMath::Clamp(0.28f * FMath::Abs(LocalScale), 0.22f, 0.72f);
@@ -105,6 +117,7 @@ void UMassGlassRainProcessor::Execute(FMassEntityManager& EntityManager, FMassEx
 					static_cast<double>(Thickness * Pos.DropletScale),
 					static_cast<double>(Thickness * Pos.DropletScale),
 					static_cast<double>(LengthStretch * Pos.DropletScale)));
+				bAnyTransformDirty = true;
 			}
 
 			if (Walker && TimeScaleFrag.bIsFrozenNeedle)
@@ -129,7 +142,10 @@ void UMassGlassRainProcessor::Execute(FMassEntityManager& EntityManager, FMassEx
 		}
 	});
 
-	RainSys->CommitInstanceTransforms();
+	if (bAnyTransformDirty)
+	{
+		RainSys->CommitInstanceTransforms();
+	}
 
 	if (Walker && AccumulatedFrameDamage > 0.0f)
 	{

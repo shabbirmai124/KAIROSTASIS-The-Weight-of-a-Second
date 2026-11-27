@@ -107,7 +107,7 @@ void SKairoDebriefWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("RETRY DEPLOYMENT")),
-						FOnClicked::CreateLambda([this]() { RetryDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = RetryDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::AccentCyan())
 				]
 				+ SVerticalBox::Slot()
@@ -115,7 +115,7 @@ void SKairoDebriefWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("SWITCH TO CHRONO TEST ARENA")),
-						FOnClicked::CreateLambda([this]() { TestArenaDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = TestArenaDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::AccentAmber())
 				]
 				+ SVerticalBox::Slot()
@@ -123,7 +123,7 @@ void SKairoDebriefWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("RETURN TO ORBITAL MENU")),
-						FOnClicked::CreateLambda([this]() { MenuDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = MenuDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::PanelBorderCyan())
 				]
 			]

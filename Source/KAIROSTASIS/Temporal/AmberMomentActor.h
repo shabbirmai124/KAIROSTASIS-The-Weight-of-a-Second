@@ -42,6 +42,7 @@ public:
 	bool IsExtracted() const { return bIsExtracted; }
 	float GetExtractionProgressAlpha() const { return FMath::Clamp(ExtractionElapsed / FMath::Max(0.1f, RequiredExtractionSeconds), 0.0f, 1.0f); }
 	float GetInteractRadiusCm() const { return InteractRadiusCm; }
+	float GetEscapeSequenceDurationSeconds() const { return EscapeSequenceDurationSeconds; }
 	const FAmberMomentRecord& GetMomentRecord() const { return MomentRecord; }
 
 	FOnAmberMomentExtracted OnAmberMomentExtracted;

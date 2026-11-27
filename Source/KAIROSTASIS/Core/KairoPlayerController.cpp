@@ -57,8 +57,13 @@ void AKairoPlayerController::OnPossess(APawn* InPawn)
 	{
 		Walker->SetGameplayInputSuppressed(bShouldSuppressGameplay);
 	}
-	SetIgnoreMoveInput(bShouldSuppressGameplay);
-	SetIgnoreLookInput(bShouldSuppressGameplay);
+	ResetIgnoreMoveInput();
+	ResetIgnoreLookInput();
+	if (bShouldSuppressGameplay)
+	{
+		SetIgnoreMoveInput(true);
+		SetIgnoreLookInput(true);
+	}
 }
 
 void AKairoPlayerController::BuildGlobalInputActions()
@@ -238,8 +243,13 @@ void AKairoPlayerController::ToggleGraphicsProfile()
 void AKairoPlayerController::ApplyGameInputMode(bool bShowCursorUI)
 {
 	SetShowMouseCursor(bShowCursorUI);
-	SetIgnoreMoveInput(bShowCursorUI);
-	SetIgnoreLookInput(bShowCursorUI);
+	ResetIgnoreMoveInput();
+	ResetIgnoreLookInput();
+	if (bShowCursorUI)
+	{
+		SetIgnoreMoveInput(true);
+		SetIgnoreLookInput(true);
+	}
 
 	if (ANullWalkerCharacter* Walker = Cast<ANullWalkerCharacter>(GetPawn()))
 	{
@@ -261,15 +271,18 @@ void AKairoPlayerController::ApplyGameInputMode(bool bShowCursorUI)
 
 void AKairoPlayerController::OnPauseAction(const FInputActionValue& Value)
 {
+	(void)Value;
 	TogglePauseMenu();
 }
 
 void AKairoPlayerController::OnDiagnosticsAction(const FInputActionValue& Value)
 {
+	(void)Value;
 	ToggleDiagnosticOverlay();
 }
 
 void AKairoPlayerController::OnGraphicsToggleAction(const FInputActionValue& Value)
 {
+	(void)Value;
 	ToggleGraphicsProfile();
 }

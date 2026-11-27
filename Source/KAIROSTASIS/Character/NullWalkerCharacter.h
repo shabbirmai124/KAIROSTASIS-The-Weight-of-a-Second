@@ -29,6 +29,7 @@ public:
 	explicit ANullWalkerCharacter(const FObjectInitializer& ObjectInitializer);
 
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PawnClientRestart() override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void Tick(float DeltaTime) override;
@@ -142,4 +143,5 @@ private:
 	FString ActiveStatusBanner;
 	float StatusBannerTimer = 0.0f;
 	FVector SmoothedLocalVelocity = FVector::ZeroVector;
+	FDelegateHandle SuitUpgradesDelegateHandle;
 };

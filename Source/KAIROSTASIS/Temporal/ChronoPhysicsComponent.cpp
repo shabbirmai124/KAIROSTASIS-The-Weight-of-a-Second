@@ -76,10 +76,23 @@ void UChronoPhysicsComponent::ConfigureRingBufferCapacity(int32 InNewCapacity)
 		return;
 	}
 
+	TArray<FPhysicsSnapshot> NewBuffer;
+	NewBuffer.SetNum(ClampedCapacity);
+
+	const int32 PreservedCount = FMath::Min(StoredCount, ClampedCapacity);
+	if (PreservedCount > 0 && MaxSnapshots > 0 && HistoryBuffer.Num() == MaxSnapshots)
+	{
+		const int32 OldestIndex = ((WriteIndex - PreservedCount) % MaxSnapshots + MaxSnapshots) % MaxSnapshots;
+		for (int32 i = 0; i < PreservedCount; ++i)
+		{
+			NewBuffer[i] = HistoryBuffer[(OldestIndex + i) % MaxSnapshots];
+		}
+	}
+
+	HistoryBuffer = MoveTemp(NewBuffer);
 	MaxSnapshots = ClampedCapacity;
-	HistoryBuffer.SetNum(MaxSnapshots);
-	WriteIndex = 0;
-	StoredCount = 0;
+	StoredCount = PreservedCount;
+	WriteIndex = PreservedCount % MaxSnapshots;
 	RewindAccumulator = 0.0f;
 }
 
@@ -173,7 +186,7 @@ void UChronoPhysicsComponent::EvaluateChronoStep(float DeltaTime, float Effectiv
 	}
 
 	// 3. Normal or Hyper-Decay Forward Time (> 0.0x Time)
-	if (bShouldSimulateInForwardTime && !bHasCollapsed && !TargetPrim->IsSimulatingPhysics())
+	if (bShouldSimulateInForwardTime && TargetPrim->GetCollisionEnabled() != ECollisionEnabled::NoCollision && !TargetPrim->IsSimulatingPhysics())
 	{
 		TargetPrim->SetSimulatePhysics(true);
 		TargetPrim->SetPhysicsLinearVelocity(SavedStasisLinearVelocity);

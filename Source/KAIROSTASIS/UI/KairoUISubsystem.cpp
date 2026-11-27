@@ -74,8 +74,9 @@ void UKairoUISubsystem::ShowVisorHUD()
 {
 	if (!VisorWidget.IsValid())
 	{
+		TWeakObjectPtr<UKairoUISubsystem> WeakThis(this);
 		SAssignNew(VisorWidget, SChronoVisorWidget)
-			.Telemetry_Lambda([this]() { return CachedTelemetry; });
+			.Telemetry_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->CachedTelemetry : FKairoVisorTelemetry(); });
 		AttachWidget(VisorWidget, 5);
 	}
 }
@@ -91,13 +92,14 @@ void UKairoUISubsystem::ShowMainMenu()
 {
 	if (!MainMenuWidget.IsValid())
 	{
+		TWeakObjectPtr<UKairoUISubsystem> WeakThis(this);
 		SAssignNew(MainMenuWidget, SKairoMainMenuWidget)
 			.OnDeployMegalopolis(FSimpleDelegate::CreateUObject(this, &UKairoUISubsystem::HandleDeployMegalopolis))
 			.OnLaunchTestArena(FSimpleDelegate::CreateUObject(this, &UKairoUISubsystem::HandleLaunchTestArena))
 			.OnToggleGraphicsProfile(FSimpleDelegate::CreateUObject(this, &UKairoUISubsystem::HandleToggleGraphicsProfile))
 			.OnQuitGame(FSimpleDelegate::CreateUObject(this, &UKairoUISubsystem::HandleQuitGame))
-			.GraphicsProfileLabel_Lambda([this]() { return GetGraphicsProfileText(); })
-			.ArchiveSummaryLabel_Lambda([this]() { return GetArchiveSummaryText(); });
+			.GraphicsProfileLabel_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->GetGraphicsProfileText() : FText::GetEmpty(); })
+			.ArchiveSummaryLabel_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->GetArchiveSummaryText() : FText::GetEmpty(); });
 		AttachWidget(MainMenuWidget, 20);
 	}
 }
@@ -113,12 +115,13 @@ void UKairoUISubsystem::ShowPauseMenu()
 {
 	if (!PauseWidget.IsValid())
 	{
+		TWeakObjectPtr<UKairoUISubsystem> WeakThis(this);
 		SAssignNew(PauseWidget, SKairoPauseWidget)
 			.OnResume(FSimpleDelegate::CreateUObject(this, &UKairoUISubsystem::HandleResumeGame))
 			.OnToggleGraphicsProfile(FSimpleDelegate::CreateUObject(this, &UKairoUISubsystem::HandleToggleGraphicsProfile))
 			.OnReturnToMenu(FSimpleDelegate::CreateUObject(this, &UKairoUISubsystem::HandleReturnToMainMenu))
 			.OnQuitGame(FSimpleDelegate::CreateUObject(this, &UKairoUISubsystem::HandleQuitGame))
-			.GraphicsProfileLabel_Lambda([this]() { return GetGraphicsProfileText(); });
+			.GraphicsProfileLabel_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->GetGraphicsProfileText() : FText::GetEmpty(); });
 		AttachWidget(PauseWidget, 30);
 	}
 }
@@ -152,8 +155,9 @@ void UKairoUISubsystem::SetDiagnosticOverlayVisible(bool bVisible)
 {
 	if (bVisible && !DiagnosticWidget.IsValid())
 	{
+		TWeakObjectPtr<UKairoUISubsystem> WeakThis(this);
 		SAssignNew(DiagnosticWidget, SKairoDiagnosticOverlay)
-			.Stats_Lambda([this]() { return CachedDiagStats; });
+			.Stats_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->CachedDiagStats : FKairoDiagnosticStats(); });
 		AttachWidget(DiagnosticWidget, 40);
 	}
 	else if (!bVisible && DiagnosticWidget.IsValid())

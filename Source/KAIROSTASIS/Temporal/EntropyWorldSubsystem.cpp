@@ -143,6 +143,37 @@ bool UEntropyWorldSubsystem::UpdateTemporalZone(int32 InZoneId, const FVector& I
 	return bUpdated;
 }
 
+bool UEntropyWorldSubsystem::UpdateBoxTemporalZone(int32 InZoneId, const FVector& InCenter, const FVector& InBoxExtent, float InTimeScale)
+{
+	if (InZoneId == INDEX_NONE)
+	{
+		return false;
+	}
+
+	bool bUpdated = false;
+	{
+		FWriteScopeLock WriteLock(ZonesLock);
+		for (FTemporalZone& Zone : ActiveZones)
+		{
+			if (Zone.ZoneId == InZoneId)
+			{
+				Zone.Shape = ETemporalZoneShape::Box;
+				Zone.Center = InCenter;
+				Zone.BoxExtent = InBoxExtent.ComponentMax(FVector(1.0, 1.0, 1.0));
+				Zone.TimeScale = InTimeScale;
+				bUpdated = true;
+				break;
+			}
+		}
+	}
+
+	if (bUpdated)
+	{
+		OnTemporalFieldChanged.Broadcast(InZoneId, InCenter, InTimeScale);
+	}
+	return bUpdated;
+}
+
 void UEntropyWorldSubsystem::RemoveTemporalZone(int32 InZoneId)
 {
 	if (InZoneId == INDEX_NONE)

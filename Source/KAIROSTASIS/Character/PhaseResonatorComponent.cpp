@@ -13,6 +13,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
@@ -465,11 +466,13 @@ void UPhaseResonatorComponent::FireResonatorBeam(const FVector& TraceStart, cons
 
 	float ZoneScale = 0.0f;
 	float ZoneRadius = 220.0f;
+	float OverrideDuration = 0.22f;
 	switch (ActiveMode)
 	{
 	case EPhaseResonatorMode::StasisLock:
 		ZoneScale = 0.0f;
-		ZoneRadius = 210.0f;
+		ZoneRadius = CachedUpgrades.bDualBeamStasisUnlocked ? 340.0f : 210.0f;
+		OverrideDuration = CachedUpgrades.bDualBeamStasisUnlocked ? 0.45f : 0.22f;
 		break;
 	case EPhaseResonatorMode::DeterministicRewind:
 		ZoneScale = -2.5f;
@@ -483,11 +486,33 @@ void UPhaseResonatorComponent::FireResonatorBeam(const FVector& TraceStart, cons
 		return;
 	}
 
-	if (bHit && Hit.GetActor())
+	AActor* PrimaryHitActor = bHit ? Hit.GetActor() : nullptr;
+	if (PrimaryHitActor)
 	{
-		if (UChronoPhysicsComponent* ChronoComp = Hit.GetActor()->FindComponentByClass<UChronoPhysicsComponent>())
+		if (UChronoPhysicsComponent* ChronoComp = PrimaryHitActor->FindComponentByClass<UChronoPhysicsComponent>())
 		{
-			ChronoComp->ApplyResonatorOverride(ZoneScale, 0.22f);
+			ChronoComp->ApplyResonatorOverride(ZoneScale, OverrideDuration);
+		}
+	}
+
+	if (ActiveMode == EPhaseResonatorMode::StasisLock && CachedUpgrades.bDualBeamStasisUnlocked)
+	{
+		const double DualRadiusSq = FMath::Square(static_cast<double>(ZoneRadius));
+		for (TActorIterator<AActor> It(World); It; ++It)
+		{
+			AActor* Candidate = *It;
+			if (!IsValid(Candidate) || Candidate == PrimaryHitActor)
+			{
+				continue;
+			}
+			if (FVector::DistSquared(Candidate->GetActorLocation(), LastBeamImpactPoint) <= DualRadiusSq)
+			{
+				if (UChronoPhysicsComponent* SecondaryChrono = Candidate->FindComponentByClass<UChronoPhysicsComponent>())
+				{
+					SecondaryChrono->ApplyResonatorOverride(ZoneScale, OverrideDuration);
+					break;
+				}
+			}
 		}
 	}
 

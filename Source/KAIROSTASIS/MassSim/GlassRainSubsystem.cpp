@@ -98,6 +98,7 @@ void UGlassRainSubsystem::SpawnGlassRainField(const FVector& InCenter, const FVe
 	}
 
 	const auto CreationContext = EntityManager.BatchCreateEntities(Archetype, InDropletCount, ActiveEntities);
+	(void)CreationContext;
 	CachedInstanceTransforms.SetNumUninitialized(InDropletCount);
 
 	FRandomStream Rng(21840614);

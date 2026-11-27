@@ -162,6 +162,19 @@ void AKairoGameMode::CompleteMission(bool bSucceeded, const FString& ReasonText)
 
 	SetMissionState(bSucceeded ? EMissionState::MissionComplete : EMissionState::MissionFailed);
 
+	if (const UWorld* World = GetWorld())
+	{
+		int32 CollapsedNow = 0;
+		for (TActorIterator<ASurfaceShelterActor> It(World); It; ++It)
+		{
+			if (IsValid(*It) && !It->IsShelterIntact())
+			{
+				CollapsedNow++;
+			}
+		}
+		SheltersCompromisedThisRun = FMath::Max(SheltersCompromisedThisRun, CollapsedNow);
+	}
+
 	FMissionDebriefStats DebriefStats;
 	DebriefStats.bMissionSucceeded = bSucceeded;
 	DebriefStats.ExtractionTimeSeconds = MissionElapsedSeconds;

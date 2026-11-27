@@ -43,7 +43,7 @@ void SKairoPauseWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("RESUME SURFACE DEPLOYMENT")),
-						FOnClicked::CreateLambda([this]() { ResumeDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = ResumeDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::AccentCyan())
 				]
 				+ SVerticalBox::Slot()
@@ -51,7 +51,7 @@ void SKairoPauseWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("TOGGLE GRAPHICS PROFILE")),
-						FOnClicked::CreateLambda([this]() { ToggleGraphicsDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = ToggleGraphicsDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::AccentAmber())
 				]
 				+ SVerticalBox::Slot()
@@ -69,7 +69,7 @@ void SKairoPauseWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("RETURN TO ORBITAL MENU")),
-						FOnClicked::CreateLambda([this]() { ReturnToMenuDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = ReturnToMenuDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::PanelBorderCyan())
 				]
 				+ SVerticalBox::Slot()
@@ -77,7 +77,7 @@ void SKairoPauseWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("QUIT TO DESKTOP")),
-						FOnClicked::CreateLambda([this]() { QuitGameDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = QuitGameDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::AccentCrimson())
 				]
 			]

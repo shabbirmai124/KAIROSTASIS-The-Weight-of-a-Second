@@ -129,6 +129,13 @@ void ASurfaceShelterActor::ConfigureShelter(const FString& InShelterLabel, float
 	{
 		ContainmentDomeMesh->SetWorldScale3D(FVector(ShelterRadiusCm / 50.0f));
 	}
+	if (RegisteredZoneId != INDEX_NONE && GetWorld())
+	{
+		if (UEntropyWorldSubsystem* EntropySys = GetWorld()->GetSubsystem<UEntropyWorldSubsystem>())
+		{
+			EntropySys->UpdateTemporalZone(RegisteredZoneId, GetActorLocation(), ShelterRadiusCm, bShelterIntact ? 1.0f : 5000.0f);
+		}
+	}
 }
 
 void ASurfaceShelterActor::HandleDestabilizationWave(FVector WaveOrigin, float WaveRadiusCm)

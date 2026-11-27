@@ -82,15 +82,14 @@ namespace
 		{
 			return UMaterial::GetDefaultMaterial(MD_Surface);
 		}
-		Mat->AddToRoot();
-		Mat->BlendMode = BLEND_Translucent;
-		Mat->TwoSided = true;
-
 		UMaterialEditorOnlyData* EditorData = Mat->GetEditorOnlyData();
 		if (!EditorData)
 		{
 			return UMaterial::GetDefaultMaterial(MD_Surface);
 		}
+		Mat->AddToRoot();
+		Mat->BlendMode = BLEND_Translucent;
+		Mat->TwoSided = true;
 
 		UMaterialExpressionVectorParameter* ColorParam = NewObject<UMaterialExpressionVectorParameter>(Mat);
 		ColorParam->ParameterName = FName(TEXT("FieldColor"));
@@ -159,13 +158,12 @@ namespace
 		{
 			return UMaterial::GetDefaultMaterial(MD_Surface);
 		}
-		Mat->AddToRoot();
-
 		UMaterialEditorOnlyData* EditorData = Mat->GetEditorOnlyData();
 		if (!EditorData)
 		{
 			return UMaterial::GetDefaultMaterial(MD_Surface);
 		}
+		Mat->AddToRoot();
 
 		UMaterialExpressionVectorParameter* TintParam = NewObject<UMaterialExpressionVectorParameter>(Mat);
 		TintParam->ParameterName = FName(TEXT("TintColor"));

@@ -203,6 +203,7 @@ void AFractureStructureActor::HandleStructuralCollapse(AActor* CollapsedActor)
 
 void AFractureStructureActor::HandleChaosBreakEvent(const FChaosBreakEvent& BreakEvent)
 {
+	(void)BreakEvent;
 	if (ChronoPhysicsComp)
 	{
 		ChronoPhysicsComp->RecordSnapshot();

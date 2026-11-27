@@ -12,6 +12,52 @@
 
 ---
 
+<!-- KAIRO_SHOWCASE_GALLERY_START -->
+## Visual Feature Showcase (10 Core C++20 Systems)
+
+### 01 — Suspended Megalopolis Overview (Slow-Time Shear + Brutalist Architecture)
+Procedural world construction (`AKairoLevelBootstrapper` + `FKairoProceduralMeshLib`) rendering monumental fluted concrete towers, beveled overpass decks, and suspended titanium girders under Lumen GI and volumetric MegaLights.
+![01 - Suspended Megalopolis Overview](docs/images/01_hero_megalopolis.png)
+
+### 02 — Phase Resonator Mode 1: Stasis Lock (`0.0x`) on Fractured Overpass
+Wrist-mounted `UPhaseResonatorComponent` projecting a `0.0x` stasis field (`UChronoPhysicsComponent::EnterStasisLock`) that freezes falling structural girders in mid-air with velocity preservation and crystalline frost shaders.
+![02 - Phase Resonator Stasis Lock](docs/images/02_stasis_lock_girders.png)
+
+### 03 — Phase Resonator Mode 2: Deterministic Rewind (`-2.5x`) Skybridge
+Zero-allocation 600-snapshot `TArray<FPhysicsSnapshot>` ring-buffer (`UChronoPhysicsComponent::StepRewind`) interpolating collapsed concrete bridge geometry smoothly backward through time with quaternion SLERP.
+![03 - Deterministic Rewind Skybridge](docs/images/03_deterministic_rewind_bridge.png)
+
+### 04 — Phase Resonator Mode 3: Hyper-Entropy (`+10,000x`) Titanium Bulkhead Collapse
+Accelerated oxidation (`RustProgress -> 1.0`) driving procedural normal/albedo rust blending and `AFractureStructureActor` Chaos shattering into dynamic physical debris chunks to unblock vault corridors.
+![04 - Hyper-Entropy Titanium Bulkhead](docs/images/04_hyper_entropy_bulkhead.png)
+
+### 05 — MassEntity 50,000+ Droplet Glass-Rain Field (Slow-Stride Traversal)
+Cache-coherent `UMassGlassRainProcessor` + `UGlassRainSubsystem` simulating 50,000+ suspended rain needles via `UInstancedStaticMeshComponent`, enforcing relative-velocity kinetic laceration above `280 cm/s`.
+![05 - MassEntity Glass-Rain Field](docs/images/05_glass_rain_mass_ecs.png)
+
+### 06 — Harmonic Bubble (`1.0x` Fresnel Anchor) Shielding Flash-Rust (`+5,000x`)
+Priority-100 spherical temporal anchor (`UEntropyWorldSubsystem`) projecting a procedural translucent Fresnel dome that overrides corrosive `AFlashRustHazardActor` trenches and repairs exo-suit seals.
+![06 - Harmonic Bubble vs Flash-Rust](docs/images/06_flash_rust_harmonic_bubble.png)
+
+### 07 — Amber Moment Extraction Shrine & Compromised Surface Enclave Alarm
+Extracting `AAmberMomentActor` archives pre-Shear history into `UKairoSaveGame` while triggering a sector-wide destabilization wave that breaches nearby `ASurfaceShelterActor` enclaves and begins the timed collapse escape.
+![07 - Amber Moment Vault & Surface Enclave](docs/images/07_amber_moment_vault.png)
+
+### 08 — Pure C++ Slate Diegetic Visor HUD & Reticle Telemetry Inspector
+100% native Slate `SChronoVisorWidget` managed by `UKairoUISubsystem` (zero UMG Blueprints) displaying real-time local time dilation, thermal/capacitor gauges, speed safety threshold, and crosshair physics inspection.
+![08 - Pure C++ Slate Diegetic Visor HUD](docs/images/08_diegetic_slate_visor_hud.png)
+
+### 09 — Chrono Test Arena (6-Bay Temporal Physics Verification Sandbox)
+Self-contained procedural verification arena housing dedicated test bays for Stasis Lock girders, Rewind skybridges, Hyper-Entropy bulkheads, Glass-Rain corridors, Flash-Rust hazards, and Amber Moment extraction.
+![09 - Chrono Test Arena](docs/images/09_chrono_test_arena.png)
+
+### 10 — Procedural Mesh Architecture & Lumen/MegaLights PBR Pipeline
+Runtime FBM/Worley albedo, Sobel normal, and packed ORM texture synthesis (`FKairoProceduralTextureLib` + `FKairoMaterialFactory`) paired with world-UV procedural slabs, I-beams, fluted columns, and live `[Tab]` engine diagnostics.
+![10 - Procedural Architecture & Rendering Pipeline](docs/images/10_architecture_and_telemetry.png)
+<!-- KAIRO_SHOWCASE_GALLERY_END -->
+
+---
+
 ## 1. Current Local Machine Status (Read First)
 
 Before trying to compile or run from VS Code on this PC, install the missing C++ and Unreal Engine toolchains:
@@ -86,14 +132,14 @@ This invokes Unreal's `GenerateProjectFiles.bat -vscode` and generates engine he
 
 Wait for `Build.bat` to finish with exit code `0` and `0` warnings.
 
-### Step 4: Run All 10 Automated Tests in VS Code
+### Step 4: Run All 15 Automated Tests in VS Code
 1. Press `Ctrl+Shift+P` -> **`Tasks: Run Test Task`** (or **`Tasks: Run Task`** -> **`Run Kairo.* Automation Tests (Headless)`**).
 2. VS Code builds the Editor target and runs:
    ```text
    UnrealEditor-Cmd.exe "C:\Users\Md Shabbir Mia\Downloads\Programs\KAIROSTASIS The Weight of a Second\KAIROSTASIS.uproject" -ExecCmds="Automation RunTests Kairo.;Quit" -unattended -nopause -NullRHI -Log
    ```
 
-**Included C++ Automation Tests (`Tests/KairoAutomationTests.cpp` + `Tests/KairoShowcaseCapture.cpp`, 14 Tests):**
+**Included C++ Automation Tests (`Tests/KairoAutomationTests.cpp` + `Tests/KairoShowcaseCapture.cpp`, 15 Tests):**
 1. `Kairo.Temporal.ZonePriorityAndFalloff` — Priority override (`HarmonicBubble` > `FlashRust`) + edge blending
 2. `Kairo.Physics.RingBufferZeroAllocAndRewindPrecision` — 600-frame zero-allocation trajectory rewind
 3. `Kairo.Physics.StasisMomentumSaveAndRestore` — Velocity preservation across Stasis Lock (`0.0x`) -> resume
@@ -107,7 +153,8 @@ Wait for `Build.bat` to finish with exit code `0` and `0` warnings.
 11. `Kairo.Rendering.ProceduralMeshGeometryValid` — World-UV I-beam girders & fluted buttresses build valid sections
 12. `Kairo.Environment.SurfaceShelterMoralDestabilization` — Amber extraction wave collapses nearby habitable shelter shield
 13. `Kairo.Save.SaveGameRoundTrip` — Persistent `UKairoSaveGame` progression & upgrade slot round-trip
-14. `Kairo.QA.CaptureShowcase10Images` — Latent `ACineCameraActor` capture harness generating 10 `1920x1080` PNGs into `docs/images/` when launched with GPU rendering (skipped automatically under `-NullRHI`)
+14. `Kairo.Temporal.BoxZoneUpdateAndRingBufferResize` — In-place box temporal zone resizing + snapshot-preserving ring-buffer resize
+15. `Kairo.QA.CaptureShowcase10Images` — Latent `ACineCameraActor` capture harness generating 10 `1920x1080` PNGs into `docs/images/` when launched with GPU rendering (skipped automatically under `-NullRHI`)
 
 ### Turnkey All-In-One PowerShell Pipeline (`Tools/Setup_And_Build_KAIROSTASIS.ps1`)
 Once Visual Studio 2022 C++ (`-InstallVS2022` can launch `VisualStudioSetup.exe` onto `D:\Visual Studio\VS2022`) and Unreal Engine 5.8.1+ (`D:\Epic Games\UE_5.8`) are installed, one PowerShell command generates VS Code project files, builds Editor + Standalone Game (`bUseUnity = false`, `bWarningsAsErrors = true`), runs all headless `Kairo.*` tests, captures all 10 `1920x1080` PNGs into `docs/images/`, and embeds them into this `README.md`:

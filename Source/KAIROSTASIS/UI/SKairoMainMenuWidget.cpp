@@ -53,7 +53,7 @@ void SKairoMainMenuWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("DEPLOY TO SUSPENDED MEGALOPOLIS")),
-						FOnClicked::CreateLambda([this]() { DeployMegalopolisDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = DeployMegalopolisDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::AccentCyan())
 				]
 				+ SVerticalBox::Slot()
@@ -61,7 +61,7 @@ void SKairoMainMenuWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("LAUNCH CHRONO TEST ARENA")),
-						FOnClicked::CreateLambda([this]() { LaunchTestArenaDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = LaunchTestArenaDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::AccentAmber())
 				]
 				+ SVerticalBox::Slot()
@@ -69,7 +69,7 @@ void SKairoMainMenuWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("TOGGLE GRAPHICS PROFILE (LUMEN HIGH / LITE)")),
-						FOnClicked::CreateLambda([this]() { ToggleGraphicsDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = ToggleGraphicsDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::PanelBorderCyan())
 				]
 				+ SVerticalBox::Slot()
@@ -95,7 +95,7 @@ void SKairoMainMenuWidget::Construct(const FArguments& InArgs)
 				[
 					FKairoSlateStyle::MakeActionButton(
 						FText::FromString(TEXT("ABORT ORBITAL DROP (QUIT)")),
-						FOnClicked::CreateLambda([this]() { QuitGameDelegate.ExecuteIfBound(); return FReply::Handled(); }),
+						FOnClicked::CreateLambda([Delegate = QuitGameDelegate]() { Delegate.ExecuteIfBound(); return FReply::Handled(); }),
 						FKairoSlateStyle::AccentCrimson())
 				]
 			]

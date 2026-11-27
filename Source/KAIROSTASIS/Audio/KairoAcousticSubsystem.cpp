@@ -17,13 +17,16 @@ void UKairoAcousticSubsystem::Deinitialize()
 	if (IsValid(AmbientAudioComp))
 	{
 		AmbientAudioComp->Stop();
+		AmbientAudioComp->DestroyComponent();
 		AmbientAudioComp = nullptr;
 	}
 	if (IsValid(ResonatorAudioComp))
 	{
 		ResonatorAudioComp->Stop();
+		ResonatorAudioComp->DestroyComponent();
 		ResonatorAudioComp = nullptr;
 	}
+	bResonatorLoopPlaying = false;
 	Super::Deinitialize();
 }
 
@@ -215,7 +218,10 @@ void UKairoAcousticSubsystem::UpdateResonatorChannelState(EPhaseResonatorMode Mo
 		if (IsValid(ResonatorAudioComp))
 		{
 			ResonatorAudioComp->Stop();
+			ResonatorAudioComp->DestroyComponent();
+			ResonatorAudioComp = nullptr;
 		}
+		bResonatorLoopPlaying = false;
 
 		EKairoSynthSoundKind SoundKind = EKairoSynthSoundKind::ResonatorStasis;
 		switch (EffectiveMode)

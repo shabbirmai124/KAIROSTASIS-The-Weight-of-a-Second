@@ -52,10 +52,6 @@ void AFlashRustHazardActor::BeginPlay()
 	if (HazardShellMesh)
 	{
 		HazardShellMesh->SetWorldScale3D(FVector(HazardRadiusCm / 50.0f));
-	}
-	if (HazardShellMesh)
-	{
-		HazardShellMesh->SetWorldScale3D(FVector(HazardRadiusCm / 50.0f));
 		HazardShellMaterial = FKairoMaterialFactory::CreateTemporalFieldShellMaterial(this, FLinearColor(1.0f, 0.28f, 0.06f, 1.0f), 0.34f, 2.2f);
 		if (HazardShellMaterial)
 		{

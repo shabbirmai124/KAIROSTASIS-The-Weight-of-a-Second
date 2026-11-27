@@ -67,8 +67,11 @@ public:
 	/** Registers a box-shaped temporal zone and returns its unique ZoneId. */
 	int32 RegisterBoxTemporalZone(const FVector& InCenter, const FVector& InBoxExtent, float InTimeScale, int32 InPriority = 0, float InFalloffDistance = 60.0f, float InLifetimeSeconds = -1.0f);
 
-	/** Updates an existing zone's center, radius, and time scale in place. */
+	/** Updates an existing spherical zone's center, radius, and time scale in place. */
 	bool UpdateTemporalZone(int32 InZoneId, const FVector& InCenter, float InRadius, float InTimeScale);
+
+	/** Updates an existing box zone's center, half-extents, and time scale in place. */
+	bool UpdateBoxTemporalZone(int32 InZoneId, const FVector& InCenter, const FVector& InBoxExtent, float InTimeScale);
 
 	/** Removes a registered zone by ID. */
 	void RemoveTemporalZone(int32 InZoneId);

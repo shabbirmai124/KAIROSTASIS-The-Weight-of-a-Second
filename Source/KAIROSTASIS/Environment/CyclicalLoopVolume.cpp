@@ -67,7 +67,7 @@ void ACyclicalLoopVolume::Tick(float DeltaTime)
 		{
 			if (UEntropyWorldSubsystem* EntropySys = World->GetSubsystem<UEntropyWorldSubsystem>())
 			{
-				EntropySys->UpdateTemporalZone(RegisteredZoneId, GetActorLocation(), static_cast<float>(BoxExtentCm.GetMax()), TargetScale);
+				EntropySys->UpdateBoxTemporalZone(RegisteredZoneId, GetActorLocation(), BoxExtentCm, TargetScale);
 			}
 		}
 
@@ -82,5 +82,13 @@ void ACyclicalLoopVolume::ConfigureLoopVolume(const FVector& InBoxExtentCm, floa
 	if (LoopBounds)
 	{
 		LoopBounds->SetBoxExtent(BoxExtentCm);
+	}
+	if (RegisteredZoneId != INDEX_NONE && GetWorld())
+	{
+		if (UEntropyWorldSubsystem* EntropySys = GetWorld()->GetSubsystem<UEntropyWorldSubsystem>())
+		{
+			const float CurrentScale = bCurrentRewindHalf ? -1.0f : 1.0f;
+			EntropySys->UpdateBoxTemporalZone(RegisteredZoneId, GetActorLocation(), BoxExtentCm, CurrentScale);
+		}
 	}
 }
