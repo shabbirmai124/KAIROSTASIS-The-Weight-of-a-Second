@@ -13,46 +13,58 @@
 ---
 
 <!-- KAIRO_SHOWCASE_GALLERY_START -->
-## Visual Feature Showcase (10 Core C++20 Systems)
+## Visual Feature Showcase (10 Core Pure C++20 Systems)
+
+Every visual system, procedural mesh, PBR material graph, MassEntity simulation, audio synth, and diegetic Slate widget below is engineered in **100% pure Unreal Engine 5.8 C++20** with zero Blueprints or external `.uasset` packs.
 
 ### 01 — Suspended Megalopolis Overview (Slow-Time Shear + Brutalist Architecture)
-Procedural world construction (`AKairoLevelBootstrapper` + `FKairoProceduralMeshLib`) rendering monumental fluted concrete towers, beveled overpass decks, and suspended titanium girders under Lumen GI and volumetric MegaLights.
+- **C++20 Systems:** `AKairoLevelBootstrapper::BuildSuspendedMegalopolis`, `FKairoProceduralMeshLib` (world-UV beveled slabs, fluted columns, I-beam girders), `UKairoRenderSubsystem` (Lumen GI + MegaLights + exponential volumetric fog).
+- **Gameplay Demonstrated:** Vertical slice drop pad looking across Sector 1's `0.08x` Slow-Time Shear chasm with monumental concrete pylons, dynamic sky atmosphere, and suspended industrial spans.
 ![01 - Suspended Megalopolis Overview](docs/images/01_hero_megalopolis.png)
 
-### 02 — Phase Resonator Mode 1: Stasis Lock (`0.0x`) on Fractured Overpass
-Wrist-mounted `UPhaseResonatorComponent` projecting a `0.0x` stasis field (`UChronoPhysicsComponent::EnterStasisLock`) that freezes falling structural girders in mid-air with velocity preservation and crystalline frost shaders.
+### 02 — Phase Resonator Mode 1: Stasis Lock (`0.0x`) & Dual-Beam Tether
+- **C++20 Systems:** `UPhaseResonatorComponent::FireResonatorBeam`, `UpdateSecondaryStasisTarget`, `UChronoPhysicsComponent::EnterStasisLock`.
+- **Gameplay Demonstrated:** Wrist-mounted Phase Resonator locks falling structural girders at `0.0x` local time with exact linear/angular momentum preservation and crystalline frost material feedback (`StasisFrost -> 1.0`). With the **Dual-Beam Stasis** exo-suit upgrade unlocked, targeting a second dynamic actor promotes the first target to a sustained secondary tether beam so two spans stay frozen simultaneously.
 ![02 - Phase Resonator Stasis Lock](docs/images/02_stasis_lock_girders.png)
 
 ### 03 — Phase Resonator Mode 2: Deterministic Rewind (`-2.5x`) Skybridge
-Zero-allocation 600-snapshot `TArray<FPhysicsSnapshot>` ring-buffer (`UChronoPhysicsComponent::StepRewind`) interpolating collapsed concrete bridge geometry smoothly backward through time with quaternion SLERP.
+- **C++20 Systems:** `UChronoPhysicsComponent::StepRewind`, `ConfigureRingBufferCapacity`, pre-allocated `TArray<FPhysicsSnapshot>` ring-buffer (600+ snapshots, zero runtime heap allocations).
+- **Gameplay Demonstrated:** Disables Chaos simulation during reverse traversal and steps smoothly backward through recorded transform, velocity, and oxidation states using quaternion SLERP, restoring exact forward-time physics momentum on release.
 ![03 - Deterministic Rewind Skybridge](docs/images/03_deterministic_rewind_bridge.png)
 
 ### 04 — Phase Resonator Mode 3: Hyper-Entropy (`+10,000x`) Titanium Bulkhead Collapse
-Accelerated oxidation (`RustProgress -> 1.0`) driving procedural normal/albedo rust blending and `AFractureStructureActor` Chaos shattering into dynamic physical debris chunks to unblock vault corridors.
+- **C++20 Systems:** `AFractureStructureActor::TriggerCollapse`, `UChronoPhysicsComponent::RefreshWearMaterial`, per-actor `UMaterialInstanceDynamic` PBR instances allocated in `AKairoLevelBootstrapper`.
+- **Gameplay Demonstrated:** Focusing `+10,000x` entropy accelerates localized oxidation (`RustProgress -> 1.0`) independently per structure, blending Sobel rust normals before shattering sealed static titanium bulkheads into 6 physical debris chunks to open the Sector 2 corridor.
 ![04 - Hyper-Entropy Titanium Bulkhead](docs/images/04_hyper_entropy_bulkhead.png)
 
 ### 05 — MassEntity 50,000+ Droplet Glass-Rain Field (Slow-Stride Traversal)
-Cache-coherent `UMassGlassRainProcessor` + `UGlassRainSubsystem` simulating 50,000+ suspended rain needles via `UInstancedStaticMeshComponent`, enforcing relative-velocity kinetic laceration above `280 cm/s`.
+- **C++20 Systems:** `UGlassRainSubsystem::SpawnRainField` (`BatchCreateEntities`), `UMassGlassRainProcessor::Execute` (cache-coherent ECS chunk processing with active-range culling & dirty-flag GPU transform batching), `UNullWalkerMovementComponent`.
+- **Gameplay Demonstrated:** Simulates 50,000+ suspended glass-rain needles via `UInstancedStaticMeshComponent`. Holding `Left Ctrl` (**Slow-Stride**, `155 cm/s`) keeps relative droplet velocity below the `280 cm/s` kinetic laceration threshold, while sprinting triggers suit-seal slicing.
 ![05 - MassEntity Glass-Rain Field](docs/images/05_glass_rain_mass_ecs.png)
 
 ### 06 — Harmonic Bubble (`1.0x` Fresnel Anchor) Shielding Flash-Rust (`+5,000x`)
-Priority-100 spherical temporal anchor (`UEntropyWorldSubsystem`) projecting a procedural translucent Fresnel dome that overrides corrosive `AFlashRustHazardActor` trenches and repairs exo-suit seals.
+- **C++20 Systems:** `UEntropyWorldSubsystem` (thread-safe `FRWLock` priority zone registry), `AFlashRustHazardActor`, `ASurfaceShelterActor`, `UPhaseResonatorComponent::UpdateHarmonicBubbleZone`.
+- **Gameplay Demonstrated:** Priority-100 `1.0x` spherical Fresnel Harmonic Bubble (`RMB`) and intact `ASurfaceShelterActor` domes override corrosive `+5,000x` Flash-Rust trenches, blocking suit-seal corrosion and actively repairing exo-suit seals.
 ![06 - Harmonic Bubble vs Flash-Rust](docs/images/06_flash_rust_harmonic_bubble.png)
 
 ### 07 — Amber Moment Extraction Shrine & Compromised Surface Enclave Alarm
-Extracting `AAmberMomentActor` archives pre-Shear history into `UKairoSaveGame` while triggering a sector-wide destabilization wave that breaches nearby `ASurfaceShelterActor` enclaves and begins the timed collapse escape.
+- **C++20 Systems:** `AAmberMomentActor::CompleteExtraction`, `UKairoGameMode::NotifyAmberMomentExtracted`, `UEntropyWorldSubsystem::TriggerDestabilizationWave`, `UKairoSaveGame`.
+- **Gameplay Demonstrated:** Holding `E` archives the pre-Shear `First Rainfall of Sector-09` Amber Moment into persistent save slots, unlocks exo-suit upgrades, unleashes a destabilization wave that compromises nearby `ASurfaceShelterActor` enclaves, and launches the timed 45-second escape sprint to `AExtractionBeaconActor`.
 ![07 - Amber Moment Vault & Surface Enclave](docs/images/07_amber_moment_vault.png)
 
 ### 08 — Pure C++ Slate Diegetic Visor HUD & Reticle Telemetry Inspector
-100% native Slate `SChronoVisorWidget` managed by `UKairoUISubsystem` (zero UMG Blueprints) displaying real-time local time dilation, thermal/capacitor gauges, speed safety threshold, and crosshair physics inspection.
+- **C++20 Systems:** `UKairoUISubsystem`, `SChronoVisorWidget`, `SKairoMainMenuWidget`, `SKairoPauseWidget`, `SKairoDebriefWidget` (100% native `SCompoundWidget` with `TWeakObjectPtr` safe bindings).
+- **Gameplay Demonstrated:** Displays live local time-dilation factor, resonator capacitor & thermal load gauges, movement speed vs. `280 cm/s` Glass-Rain safety threshold, suit-seal integrity, mission objective state, and real-time crosshair physics telemetry.
 ![08 - Pure C++ Slate Diegetic Visor HUD](docs/images/08_diegetic_slate_visor_hud.png)
 
 ### 09 — Chrono Test Arena (6-Bay Temporal Physics Verification Sandbox)
-Self-contained procedural verification arena housing dedicated test bays for Stasis Lock girders, Rewind skybridges, Hyper-Entropy bulkheads, Glass-Rain corridors, Flash-Rust hazards, and Amber Moment extraction.
+- **C++20 Systems:** `AKairoLevelBootstrapper::BuildChronoTestArena`, `ACyclicalLoopVolume`, `ATemporalAnomalyVolume`, `ASuitModulePickupActor` (`FStreamableManager` async data asset loading).
+- **Gameplay Demonstrated:** Self-contained 6-bay procedural verification sandbox isolating Stasis Lock girders, Rewind skybridges, Hyper-Entropy bulkheads, Glass-Rain corridors, Flash-Rust hazards, Cyclical 90-second loop volumes, and Amber Moment extraction shrines.
 ![09 - Chrono Test Arena](docs/images/09_chrono_test_arena.png)
 
-### 10 — Procedural Mesh Architecture & Lumen/MegaLights PBR Pipeline
-Runtime FBM/Worley albedo, Sobel normal, and packed ORM texture synthesis (`FKairoProceduralTextureLib` + `FKairoMaterialFactory`) paired with world-UV procedural slabs, I-beams, fluted columns, and live `[Tab]` engine diagnostics.
+### 10 — Procedural Mesh Architecture, Audio DSP & Live Engine Telemetry (`[Tab]`)
+- **C++20 Systems:** `FKairoProceduralTextureLib` (tileable FBM/Worley albedo, Sobel normal, packed ORM), `UKairoMaterialFactory` (Shipping-safe master PBR/Fresnel material synthesis), `UKairoProceduralAudioSynth` & `UKairoAcousticSubsystem` (cached 16-bit PCM dilation audio), `SKairoDiagnosticOverlay`.
+- **Gameplay Demonstrated:** End-to-end runtime procedural rendering and audio DSP pipeline paired with the `[Tab]`/`[F3]` live diagnostics HUD tracking FPS, frame time, active temporal zones, MassEntity droplet counts, and rewind ring-buffer memory.
 ![10 - Procedural Architecture & Rendering Pipeline](docs/images/10_architecture_and_telemetry.png)
 <!-- KAIRO_SHOWCASE_GALLERY_END -->
 
@@ -132,14 +144,14 @@ This invokes Unreal's `GenerateProjectFiles.bat -vscode` and generates engine he
 
 Wait for `Build.bat` to finish with exit code `0` and `0` warnings.
 
-### Step 4: Run All 15 Automated Tests in VS Code
+### Step 4: Run All 16 Automated Tests in VS Code
 1. Press `Ctrl+Shift+P` -> **`Tasks: Run Test Task`** (or **`Tasks: Run Task`** -> **`Run Kairo.* Automation Tests (Headless)`**).
 2. VS Code builds the Editor target and runs:
    ```text
    UnrealEditor-Cmd.exe "C:\Users\Md Shabbir Mia\Downloads\Programs\KAIROSTASIS The Weight of a Second\KAIROSTASIS.uproject" -ExecCmds="Automation RunTests Kairo.;Quit" -unattended -nopause -NullRHI -Log
    ```
 
-**Included C++ Automation Tests (`Tests/KairoAutomationTests.cpp` + `Tests/KairoShowcaseCapture.cpp`, 15 Tests):**
+**Included C++ Automation Tests (`Tests/KairoAutomationTests.cpp` + `Tests/KairoShowcaseCapture.cpp`, 16 Tests):**
 1. `Kairo.Temporal.ZonePriorityAndFalloff` — Priority override (`HarmonicBubble` > `FlashRust`) + edge blending
 2. `Kairo.Physics.RingBufferZeroAllocAndRewindPrecision` — 600-frame zero-allocation trajectory rewind
 3. `Kairo.Physics.StasisMomentumSaveAndRestore` — Velocity preservation across Stasis Lock (`0.0x`) -> resume
@@ -154,7 +166,8 @@ Wait for `Build.bat` to finish with exit code `0` and `0` warnings.
 12. `Kairo.Environment.SurfaceShelterMoralDestabilization` — Amber extraction wave collapses nearby habitable shelter shield
 13. `Kairo.Save.SaveGameRoundTrip` — Persistent `UKairoSaveGame` progression & upgrade slot round-trip
 14. `Kairo.Temporal.BoxZoneUpdateAndRingBufferResize` — In-place box temporal zone resizing + snapshot-preserving ring-buffer resize
-15. `Kairo.QA.CaptureShowcase10Images` — Latent `ACineCameraActor` capture harness generating 10 `1920x1080` PNGs into `docs/images/` when launched with GPU rendering (skipped automatically under `-NullRHI`)
+15. `Kairo.Environment.ShelterBlocksFlashRustAndDualBeamReady` — Intact `ASurfaceShelterActor` `1.0x` shield overriding overlapping Flash-Rust (`+5,000x`) + Dual-Beam Stasis upgrade initialization
+16. `Kairo.QA.CaptureShowcase10Images` — Latent `ACineCameraActor` capture harness generating 10 `1920x1080` PNGs into `docs/images/` when launched with GPU rendering (skipped automatically under `-NullRHI`)
 
 ### Turnkey All-In-One PowerShell Pipeline (`Tools/Setup_And_Build_KAIROSTASIS.ps1`)
 Once Visual Studio 2022 C++ (`-InstallVS2022` can launch `VisualStudioSetup.exe` onto `D:\Visual Studio\VS2022`) and Unreal Engine 5.8.1+ (`D:\Epic Games\UE_5.8`) are installed, one PowerShell command generates VS Code project files, builds Editor + Standalone Game (`bUseUnity = false`, `bWarningsAsErrors = true`), runs all headless `Kairo.*` tests, captures all 10 `1920x1080` PNGs into `docs/images/`, and embeds them into this `README.md`:
@@ -267,9 +280,10 @@ Once Unreal Engine 5.8.1+ and Visual Studio C++ are installed, run **`Tasks: Run
 
 ---
 
-## 9. Author & Links
+## 9. Author & Contact
 
 - **Author:** Md Shabbir Mia
+- **Email:** [shabbirmia520@gmail.com](mailto:shabbirmia520@gmail.com)
 - **GitHub:** [https://github.com/shabbirmai124](https://github.com/shabbirmai124)
 
 

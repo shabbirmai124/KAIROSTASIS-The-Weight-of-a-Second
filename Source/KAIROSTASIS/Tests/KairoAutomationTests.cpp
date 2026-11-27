@@ -3,9 +3,11 @@
 #include "CoreMinimal.h"
 #include "Audio/KairoAcousticSubsystem.h"
 #include "Audio/KairoProceduralAudioSynth.h"
+#include "Character/PhaseResonatorComponent.h"
 #include "Core/KairoGameInstance.h"
 #include "Core/KairoGameMode.h"
 #include "Core/KairoTypes.h"
+#include "Environment/FlashRustHazardActor.h"
 #include "Environment/FractureStructureActor.h"
 #include "Environment/SurfaceShelterActor.h"
 #include "MassSim/GlassRainSubsystem.h"
@@ -576,6 +578,64 @@ bool FKairoBoxZoneAndBufferResizeTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Ring-buffer capacity updated to 900"), Chrono->GetMaxSnapshotCapacity(), 900);
 
 	TestActor->Destroy();
+	ReleaseTestWorld(bCreatedMap);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FKairoShelterFlashRustAndDualBeamTest,
+	"Kairo.Environment.ShelterBlocksFlashRustAndDualBeamReady",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+
+bool FKairoShelterFlashRustAndDualBeamTest::RunTest(const FString& Parameters)
+{
+	(void)Parameters;
+	bool bCreatedMap = false;
+	UWorld* World = AcquireTestWorld(bCreatedMap);
+	if (!World)
+	{
+		return false;
+	}
+
+	UEntropyWorldSubsystem* EntropySys = World->GetSubsystem<UEntropyWorldSubsystem>();
+	TestNotNull(TEXT("EntropyWorldSubsystem available"), EntropySys);
+
+	AFlashRustHazardActor* FlashRust = World->SpawnActor<AFlashRustHazardActor>(FVector(1000.0, 0.0, 0.0), FRotator::ZeroRotator);
+	ASurfaceShelterActor* Shelter = World->SpawnActor<ASurfaceShelterActor>(FVector(1000.0, 0.0, 0.0), FRotator::ZeroRotator);
+	TestNotNull(TEXT("FlashRustHazardActor spawned"), FlashRust);
+	TestNotNull(TEXT("SurfaceShelterActor spawned"), Shelter);
+
+	if (EntropySys && FlashRust && Shelter)
+	{
+		FlashRust->ConfigureHazard(600.0f, 5000.0f, 9.0f);
+		Shelter->ConfigureShelter(320.0f, TEXT("Enclave-Test"));
+
+		TestEqual(TEXT("Intact shelter overrides overlapping Flash-Rust at center to 1.0x"), EntropySys->GetLocalTimeScaleAt(FVector(1000.0, 0.0, 0.0)), 1.0f, 0.01f);
+		TestTrue(TEXT("Outside shelter radius remains Flash-Rust accelerated (> 1000x)"), EntropySys->GetLocalTimeScaleAt(FVector(1450.0, 0.0, 0.0)) > 1000.0f);
+	}
+
+	AActor* HostActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+	UPhaseResonatorComponent* Resonator = NewObject<UPhaseResonatorComponent>(HostActor);
+	HostActor->SetRootComponent(Resonator);
+	Resonator->RegisterComponent();
+
+	FExoSuitUpgradeState Upgrades;
+	Upgrades.bDualBeamStasisUnlocked = true;
+	Upgrades.ThermalCoolingRateMultiplier = 1.45f;
+	Resonator->ConfigureUpgradeState(Upgrades);
+	Resonator->SetMode(EPhaseResonatorMode::StasisLock);
+	TestEqual(TEXT("Resonator active mode set to StasisLock"), Resonator->GetActiveMode(), EPhaseResonatorMode::StasisLock);
+	TestFalse(TEXT("Secondary stasis tether starts inactive before firing"), Resonator->HasActiveSecondaryStasis());
+
+	HostActor->Destroy();
+	if (Shelter)
+	{
+		Shelter->Destroy();
+	}
+	if (FlashRust)
+	{
+		FlashRust->Destroy();
+	}
 	ReleaseTestWorld(bCreatedMap);
 	return true;
 }

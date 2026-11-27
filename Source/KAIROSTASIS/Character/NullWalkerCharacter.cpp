@@ -8,6 +8,7 @@
 #include "Core/KairoGameInstance.h"
 #include "Core/KairoGameMode.h"
 #include "Environment/SuitModulePickupActor.h"
+#include "Environment/SurfaceShelterActor.h"
 #include "Temporal/AmberMomentActor.h"
 #include "Temporal/EntropyWorldSubsystem.h"
 #include "Camera/CameraComponent.h"
@@ -323,7 +324,7 @@ void ANullWalkerCharacter::UpdateLocalTemporalState(float DeltaTime)
 		}
 	}
 
-	if (IsInsideHarmonicBubble() && SuitSealIntegrity < 100.0f)
+	if ((IsInsideHarmonicBubble() || IsInsideSafeHarmonicShelter()) && SuitSealIntegrity < 100.0f)
 	{
 		RepairSuitSeals(DeltaTime * 3.5f);
 	}
@@ -464,7 +465,7 @@ void ANullWalkerCharacter::HandleSuitUpgradesUpdated(const FExoSuitUpgradeState&
 void ANullWalkerCharacter::ApplyGlassRainKineticDamage(float DamageAmount, float ImpactSpeedCmPerSec)
 {
 	PeakGlassRainSpeedCmPerSec = FMath::Max(PeakGlassRainSpeedCmPerSec, ImpactSpeedCmPerSec);
-	if (IsInsideHarmonicBubble() || DamageAmount <= 0.0f)
+	if (IsInsideHarmonicBubble() || IsInsideSafeHarmonicShelter() || DamageAmount <= 0.0f)
 	{
 		return;
 	}
@@ -488,7 +489,7 @@ void ANullWalkerCharacter::ApplyGlassRainKineticDamage(float DamageAmount, float
 
 void ANullWalkerCharacter::ApplyFlashRustDamage(float DamageAmount)
 {
-	if (IsInsideHarmonicBubble() || DamageAmount <= 0.0f)
+	if (IsInsideHarmonicBubble() || IsInsideSafeHarmonicShelter() || DamageAmount <= 0.0f)
 	{
 		return;
 	}
@@ -509,6 +510,31 @@ void ANullWalkerCharacter::RepairSuitSeals(float Amount)
 bool ANullWalkerCharacter::IsInsideHarmonicBubble() const
 {
 	return PhaseResonator && PhaseResonator->IsHarmonicBubbleActive();
+}
+
+bool ANullWalkerCharacter::IsInsideSafeHarmonicShelter() const
+{
+	const UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+
+	const FVector MyLoc = GetActorLocation();
+	for (TActorIterator<ASurfaceShelterActor> It(World); It; ++It)
+	{
+		const ASurfaceShelterActor* Shelter = *It;
+		if (!IsValid(Shelter) || !Shelter->IsShelterIntact())
+		{
+			continue;
+		}
+		const double SafeRadiusSq = FMath::Square(static_cast<double>(Shelter->GetShelterRadiusCm()));
+		if (FVector::DistSquared(MyLoc, Shelter->GetActorLocation()) <= SafeRadiusSq)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 FKairoVisorTelemetry ANullWalkerCharacter::BuildVisorTelemetry() const

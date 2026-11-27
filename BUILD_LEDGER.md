@@ -1,7 +1,8 @@
 # BUILD_LEDGER — KAIROSTASIS: The Weight of a Second
 
-**Target Engine:** Unreal Engine 5.8 (`BuildSettingsVersion.V7`, `EngineIncludeOrderVersion.Unreal5_8`, C++20, Non-Unity `bUseUnity = false`, `bWarningsAsErrors = true`)  
-**Architecture Standard:** 100% Pure C++ (Zero Blueprint Graphs, Zero UMG Widget Blueprints, Zero Animation Blueprints)
+**Author:** Md Shabbir Mia (`shabbirmia520@gmail.com`) — [https://github.com/shabbirmai124](https://github.com/shabbirmai124)  
+**Target Engine:** Unreal Engine 5.8 (`BuildSettingsVersion.V7`, `EngineIncludeOrderVersion.Latest`, C++20, Non-Unity `bUseUnity = false`, `bWarningsAsErrors = true`)  
+**Architecture Standard:** 100% Pure C++20 (Zero Blueprint Graphs, Zero UMG Widget Blueprints, Zero Animation Blueprints, Zero Web/Non-UE Files)
 
 ---
 
@@ -13,8 +14,8 @@
 | **MSVC / Windows SDK C++ Toolchain** | **BLOCKED (Not Installed)** | `vswhere.exe -all -products * -format json` returned `[]`. `C:\Program Files\Microsoft Visual Studio\18` and `D:\Visual Studio` are empty; `cl.exe` and `msbuild` are not installed. |
 | **VS Code IDE Integration** | **READY** | `code.cmd` detected (`%LOCALAPPDATA%\Programs\Microsoft VS Code\bin\code.cmd`). Added `.vscode/tasks.json`, `.vscode/launch.json`, `.vscode/c_cpp_properties.json`, `.vscode/settings.json` configured via `UE5_8_ROOT`. |
 | **UBT Non-Unity Compile (Editor & Game)** | **NOT RUN — BLOCKED** | Blocked on missing `UE5_8_ROOT\Engine\Build\BatchFiles\Build.bat` and `cl.exe`. Zero UBT compile claims made. |
-| **Unreal Automation Suite (`Kairo.*`, 14 tests)** | **NOT RUN — BLOCKED** | Blocked on missing `UnrealEditor-Cmd.exe`. |
-| **Static Audit (Post-Fix)** | **PASS** | `TOTAL_FILES=90` (38 `.h`, 38 `.cpp`, configs, docs, 4 `.vscode/*.json`), `BANNED_FILES=0` (zero `.uasset`/`.umap`/`.py`/`.verse`/`.gd`), `STUB_MATCHES=0`, all JSON valid, 14 `IMPLEMENT_SIMPLE_AUTOMATION_TEST` tests, balanced `{}` and `#if`/`#endif`, all `FMath::Clamp/Min/Max/Lerp` types verified, local includes resolved (`Tests/AutomationEditorCommon.h` is UE Engine editor test header). |
+| **Unreal Automation Suite (`Kairo.*`, 16 tests)** | **NOT RUN — BLOCKED** | Blocked on missing `UnrealEditor-Cmd.exe`. |
+| **Static Audit (Post-Pass #2)** | **PASS** | 100% Pure UE 5.8 C++20 repository (zero TypeScript/HTML/CSS/JS/Python/Node/Bun files), valid `.uproject` JSON, 16 `IMPLEMENT_SIMPLE_AUTOMATION_TEST` tests, balanced `{}`/`()`/`#if`–`#endif`, resolved local includes, and 10 verified PNG showcase images in `docs/images/`. |
 
 ---
 
@@ -62,6 +63,15 @@
    - **`Rendering/KairoMaterialFactory.cpp`, `Core/KairoGameInstance.cpp`, `Core/KairoGameMode.cpp`, `Environment/FlashRustHazardActor.cpp`, `Environment/FractureStructureActor.cpp`:** Deferred `AddToRoot()` until `EditorData` validation, canceled prior `ActiveModuleLoadHandle` before async reload, refreshed compromised shelter count in `CompleteMission`, removed duplicate `HazardShellMesh` block, and silenced `C4100` in `HandleChaosBreakEvent`.
    - **`Tests/KairoAutomationTests.cpp`:** Fixed `!WITH_EDITOR` `C4100` error in `ReleaseTestWorld`, silenced `Parameters` across all tests, and added 15th automation test `Kairo.Temporal.BoxZoneUpdateAndRingBufferResize`.
    - **`docs/images/` & `README.md`:** Added all 10 high-resolution PNG showcase images (`01_hero_megalopolis.png`–`10_architecture_and_telemetry.png`) and embedded them cleanly into `README.md`.
+9. **Deep C++20 Bug-Fix & Hardening Pass #2 (2026-11-27):**
+   - **`Character/PhaseResonatorComponent.h/.cpp`:** Implemented full persistent **Dual-Beam Stasis** (`SecondaryBeamMesh`, `SecondaryImpactOrbMesh`, `LockedPrimaryTarget`, `LockedSecondaryTarget`, `ActiveSecondaryBeamZoneId`, `UpdateSecondaryStasisTarget`, `ClearSecondaryBeamZone`) so targeting a second `UChronoPhysicsComponent` actor while Dual-Beam Stasis is unlocked promotes the first target to a sustained `0.0x` secondary beam tether without dropping the first lock.
+   - **`Maps/KairoLevelBootstrapper.cpp`:** Fixed shared `UMaterialInstanceDynamic` mutation bug where `AFractureStructureActor` actors (`StasisGirder`, `RewindBridge`, `Bulkhead`, `OverpassSpan`, `VaultDoor`, `EscapeBeam`) shared global concrete/titanium MIDs (causing rust or frost on one actor to mutate the entire level) by allocating dedicated per-actor MIDs before `ConfigureStructure`.
+   - **`Environment/FlashRustHazardActor.cpp` & `Character/NullWalkerCharacter.h/.cpp`:** Integrated `UEntropyWorldSubsystem::GetLocalTimeScaleAt` shielding check (`> 10.0f`) and `ANullWalkerCharacter::IsInsideSafeHarmonicShelter()` so intact `ASurfaceShelterActor` `1.0x` safe domes reliably block Flash-Rust/Glass-Rain damage and repair exo-suit seals.
+   - **`Rendering/KairoMaterialFactory.cpp`:** Added explicit Shipping-build (`!WITH_EDITORONLY_DATA`) null-checks on `FallbackBasicMat->GetMaterial()` and `MasterMat` so packaged builds never dereference null fallback materials.
+   - **`MassSim/MassGlassRainProcessor.cpp`:** Added `3800 cm` active-range distance culling around the player pawn alongside dirty-flag GPU transform batching.
+   - **`Source/KAIROSTASIS.Target.cs` & `KAIROSTASISEditor.Target.cs`:** Switched `IncludeOrderVersion` to `EngineIncludeOrderVersion.Latest` for UE 5.8 forward header compatibility.
+   - **`Tests/KairoAutomationTests.cpp`:** Added 16th C++ automation test `Kairo.Environment.ShelterBlocksFlashRustAndDualBeamReady`.
+   - **Author & Contact Completion:** Completed `Md Shabbir Mia <shabbirmia520@gmail.com>` across `LICENSE`, `Config/DefaultGame.ini`, `README.md`, `BUILD_LEDGER.md`, `Target.cs`, and `Tools/Setup_And_Build_KAIROSTASIS.ps1` (with portable `$env:USERPROFILE` path).
 
 ---
 
@@ -102,7 +112,7 @@
 4. **Generate VS Code Project Data & Build (Non-Unity C++20):**
    - Press `Ctrl+Shift+P` -> **Tasks: Run Task** -> `Generate VS Code Project Files`
    - Press `Ctrl+Shift+B` -> runs `KAIROSTASISEditor Win64 Development Build` (`bUseUnity = false`, `bWarningsAsErrors = true`)
-5. **Run All 14 Automation Tests Headless in VS Code:**
+5. **Run All 16 Automation Tests Headless in VS Code:**
    - Press `Ctrl+Shift+P` -> **Tasks: Run Test Task** (`Run Kairo.* Automation Tests (Headless)`)
    - Or run **`Capture 10 Showcase PNGs (GPU Required)`** to capture all 10 `1920x1080` PNGs into `docs/images/`.
 6. **Launch & Play-Test Directly from VS Code:**

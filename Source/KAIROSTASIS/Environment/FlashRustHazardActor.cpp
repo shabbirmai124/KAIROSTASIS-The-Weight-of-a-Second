@@ -91,6 +91,7 @@ void AFlashRustHazardActor::Tick(float DeltaTime)
 		return;
 	}
 
+	const UEntropyWorldSubsystem* EntropySys = World->GetSubsystem<UEntropyWorldSubsystem>();
 	const double MaxDistSq = FMath::Square(static_cast<double>(HazardRadiusCm));
 	for (TActorIterator<ANullWalkerCharacter> It(World); It; ++It)
 	{
@@ -100,9 +101,14 @@ void AFlashRustHazardActor::Tick(float DeltaTime)
 			continue;
 		}
 
-		if (FVector::DistSquared(GetActorLocation(), Walker->GetActorLocation()) <= MaxDistSq)
+		const FVector WalkerLoc = Walker->GetActorLocation();
+		if (FVector::DistSquared(GetActorLocation(), WalkerLoc) <= MaxDistSq)
 		{
-			Walker->ApplyFlashRustDamage(SuitSealDamagePerSecond * DeltaTime);
+			const float EffectiveScale = EntropySys ? EntropySys->GetLocalTimeScaleAt(WalkerLoc) : AcceleratedTimeScale;
+			if (EffectiveScale > 10.0f)
+			{
+				Walker->ApplyFlashRustDamage(SuitSealDamagePerSecond * DeltaTime);
+			}
 		}
 	}
 }

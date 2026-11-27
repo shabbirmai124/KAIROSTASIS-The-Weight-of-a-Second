@@ -45,6 +45,8 @@ public:
 	bool IsOverheated() const { return bIsOverheated; }
 	FVector GetLastBeamImpactPoint() const { return LastBeamImpactPoint; }
 	bool HasActiveBeamImpact() const { return bHasBeamImpact; }
+	bool HasActiveSecondaryStasis() const { return LockedSecondaryTarget.IsValid() && SecondaryStasisRemaining > 0.0f; }
+	AActor* GetLockedSecondaryTarget() const { return LockedSecondaryTarget.Get(); }
 
 	/** Populates crosshair physics target telemetry for diegetic visor readout. */
 	bool GetTargetedPhysicsTelemetry(FString& OutLabel, float& OutTimeScale, float& OutDecayPct, float& OutBufferSec) const;
@@ -57,7 +59,9 @@ private:
 	void UpdateGauntletVisuals(float DeltaTime, bool bBeamActive, bool bBubbleActive);
 	void FireResonatorBeam(const FVector& TraceStart, const FVector& TraceDir);
 	void UpdateHarmonicBubbleZone(bool bShouldBeActive);
+	void UpdateSecondaryStasisTarget(float DeltaTime);
 	void ClearBeamZone();
+	void ClearSecondaryBeamZone();
 	FLinearColor GetModeIndicatorColor(EPhaseResonatorMode Mode) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "KAIROSTASIS|Resonator")
@@ -74,6 +78,12 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "KAIROSTASIS|Resonator")
 	TObjectPtr<UStaticMeshComponent> BeamImpactOrbMesh = nullptr;
+
+	UPROPERTY(VisibleAnywhere, Category = "KAIROSTASIS|Resonator")
+	TObjectPtr<UStaticMeshComponent> SecondaryBeamMesh = nullptr;
+
+	UPROPERTY(VisibleAnywhere, Category = "KAIROSTASIS|Resonator")
+	TObjectPtr<UStaticMeshComponent> SecondaryImpactOrbMesh = nullptr;
 
 	UPROPERTY(VisibleAnywhere, Category = "KAIROSTASIS|Resonator")
 	TObjectPtr<UStaticMeshComponent> HarmonicBubbleDomeMesh = nullptr;
@@ -119,5 +129,9 @@ private:
 	float CrosshairTargetBufferSec = 0.0f;
 
 	int32 ActiveBeamZoneId = INDEX_NONE;
+	int32 ActiveSecondaryBeamZoneId = INDEX_NONE;
 	int32 ActiveHarmonicZoneId = INDEX_NONE;
+	TWeakObjectPtr<AActor> LockedPrimaryTarget;
+	TWeakObjectPtr<AActor> LockedSecondaryTarget;
+	float SecondaryStasisRemaining = 0.0f;
 };

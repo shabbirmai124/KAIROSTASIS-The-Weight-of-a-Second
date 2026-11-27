@@ -64,6 +64,8 @@ void UMassGlassRainProcessor::Execute(FMassEntityManager& EntityManager, FMassEx
 	const double MinZ = FieldCenter.Z - HalfExtent.Z;
 	const double MaxZ = FieldCenter.Z + HalfExtent.Z;
 	constexpr double PlayerHitRadiusSq = 95.0 * 95.0;
+	constexpr double ActiveSimRadiusSq = 3800.0 * 3800.0;
+	const bool bApplyDistanceCull = (Walker != nullptr);
 
 	TArray<FTransform>& TransformBuffer = RainSys->GetMutableInstanceTransformBuffer();
 	float AccumulatedFrameDamage = 0.0f;
@@ -80,6 +82,11 @@ void UMassGlassRainProcessor::Execute(FMassEntityManager& EntityManager, FMassEx
 		for (int32 i = 0; i < NumEntities; ++i)
 		{
 			FGlassRainPositionFragment& Pos = Positions[i];
+			if (bApplyDistanceCull && FVector::DistSquared(Pos.WorldPosition, PlayerPos) > ActiveSimRadiusSq)
+			{
+				continue;
+			}
+
 			const FGlassRainVelocityFragment& Vel = Velocities[i];
 			FGlassRainTimeScaleFragment& TimeScaleFrag = TimeScales[i];
 

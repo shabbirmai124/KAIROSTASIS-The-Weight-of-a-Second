@@ -388,7 +388,10 @@ void AKairoLevelBootstrapper::BuildChronoTestArena()
 	{
 		if (UStaticMeshComponent* Mesh = StasisGirder->GetFallbackMeshComponent())
 		{
-			Mesh->SetMaterial(0, CachedTitaniumMID);
+			if (UMaterialInstanceDynamic* GirderMat = FKairoMaterialFactory::CreatePBRTemporalSurface(StasisGirder, EKairoSurfaceKind::BrushedTitanium, FLinearColor(0.76f, 0.84f, 0.94f)))
+			{
+				Mesh->SetMaterial(0, GirderMat);
+			}
 		}
 		StasisGirder->ConfigureStructure(FVector(4.5, 1.2, 0.45), true, 0.25f);
 		SpawnedLevelActors.Add(StasisGirder);
@@ -397,22 +400,28 @@ void AKairoLevelBootstrapper::BuildChronoTestArena()
 	// Bay 2: Rewind Skybridge
 	if (AFractureStructureActor* RewindBridge = World->SpawnActor<AFractureStructureActor>(FVector(350.0, -700.0, 260.0), FRotator::ZeroRotator))
 	{
-		RewindBridge->ConfigureStructure(FVector(6.5, 2.2, 0.45), true, 1.0f);
 		if (UStaticMeshComponent* Mesh = RewindBridge->GetFallbackMeshComponent())
 		{
-			Mesh->SetMaterial(0, CachedConcreteMID);
+			if (UMaterialInstanceDynamic* BridgeMat = FKairoMaterialFactory::CreatePBRTemporalSurface(RewindBridge, EKairoSurfaceKind::BrutalistConcrete, FLinearColor(0.85f, 0.88f, 0.92f)))
+			{
+				Mesh->SetMaterial(0, BridgeMat);
+			}
 		}
+		RewindBridge->ConfigureStructure(FVector(6.5, 2.2, 0.45), true, 1.0f);
 		SpawnedLevelActors.Add(RewindBridge);
 	}
 
 	// Bay 3: Hyper-Entropy Titanium Bulkhead
 	if (AFractureStructureActor* Bulkhead = World->SpawnActor<AFractureStructureActor>(FVector(1050.0, 0.0, 180.0), FRotator::ZeroRotator))
 	{
-		Bulkhead->ConfigureStructure(FVector(0.6, 4.2, 3.6), false, 3.0f);
 		if (UStaticMeshComponent* Mesh = Bulkhead->GetFallbackMeshComponent())
 		{
-			Mesh->SetMaterial(0, CachedTitaniumMID);
+			if (UMaterialInstanceDynamic* BulkheadMat = FKairoMaterialFactory::CreatePBRTemporalSurface(Bulkhead, EKairoSurfaceKind::BrushedTitanium, FLinearColor(0.76f, 0.84f, 0.94f)))
+			{
+				Mesh->SetMaterial(0, BulkheadMat);
+			}
 		}
+		Bulkhead->ConfigureStructure(FVector(0.6, 4.2, 3.6), false, 3.0f);
 		SpawnedLevelActors.Add(Bulkhead);
 	}
 
@@ -490,7 +499,10 @@ void AKairoLevelBootstrapper::BuildSuspendedMegalopolis()
 	{
 		if (UStaticMeshComponent* Mesh = OverpassSpan->GetFallbackMeshComponent())
 		{
-			Mesh->SetMaterial(0, CachedConcreteMID);
+			if (UMaterialInstanceDynamic* SpanMat = FKairoMaterialFactory::CreatePBRTemporalSurface(OverpassSpan, EKairoSurfaceKind::BrutalistConcrete, FLinearColor(0.85f, 0.88f, 0.92f)))
+			{
+				Mesh->SetMaterial(0, SpanMat);
+			}
 		}
 		OverpassSpan->ConfigureStructure(FVector(11.0, 3.8, 0.6), true, 0.5f);
 		SpawnedLevelActors.Add(OverpassSpan);
@@ -514,7 +526,10 @@ void AKairoLevelBootstrapper::BuildSuspendedMegalopolis()
 	{
 		if (UStaticMeshComponent* Mesh = VaultDoor->GetFallbackMeshComponent())
 		{
-			Mesh->SetMaterial(0, CachedTitaniumMID);
+			if (UMaterialInstanceDynamic* DoorMat = FKairoMaterialFactory::CreatePBRTemporalSurface(VaultDoor, EKairoSurfaceKind::BrushedTitanium, FLinearColor(0.76f, 0.84f, 0.94f)))
+			{
+				Mesh->SetMaterial(0, DoorMat);
+			}
 		}
 		VaultDoor->ConfigureStructure(FVector(0.55, 4.2, 3.8), false, 3.2f);
 		SpawnedLevelActors.Add(VaultDoor);
@@ -525,7 +540,10 @@ void AKairoLevelBootstrapper::BuildSuspendedMegalopolis()
 	{
 		if (UStaticMeshComponent* Mesh = EscapeBeam->GetFallbackMeshComponent())
 		{
-			Mesh->SetMaterial(0, CachedTitaniumMID);
+			if (UMaterialInstanceDynamic* BeamMat = FKairoMaterialFactory::CreatePBRTemporalSurface(EscapeBeam, EKairoSurfaceKind::BrushedTitanium, FLinearColor(0.76f, 0.84f, 0.94f)))
+			{
+				Mesh->SetMaterial(0, BeamMat);
+			}
 		}
 		EscapeBeam->ConfigureStructure(FVector(5.2, 1.2, 0.45), false, 1.0f);
 		SpawnedLevelActors.Add(EscapeBeam);

@@ -54,6 +54,7 @@ public:
 	float GetRewindSecondsManipulated() const { return RewindSecondsManipulated; }
 	float GetPeakGlassRainSpeedCmPerSec() const { return PeakGlassRainSpeedCmPerSec; }
 	bool IsInsideHarmonicBubble() const;
+	bool IsInsideSafeHarmonicShelter() const;
 	FKairoVisorTelemetry BuildVisorTelemetry() const;
 
 private:

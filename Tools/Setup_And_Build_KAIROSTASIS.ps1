@@ -2,6 +2,7 @@
 .SYNOPSIS
     End-to-end toolchain installer check, C++20 Non-Unity build, headless automation runner,
     10-image GPU showcase capture, and README.md verification script for KAIROSTASIS.
+    Author: Md Shabbir Mia <shabbirmia520@gmail.com> (https://github.com/shabbirmai124)
 
 .PARAMETER UERoot
     Path to Unreal Engine 5.8.x (defaults to D:\Epic Games\UE_5.8 or auto-detected from LauncherInstalled.dat).
@@ -48,7 +49,7 @@ $ErrorActionPreference = "Stop"
 
 $ProjectDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $ProjectFile = Join-Path $ProjectDir "KAIROSTASIS.uproject"
-$VSSetupExe = "C:\Users\Md Shabbir Mia\Downloads\Programs\VisualStudioSetup.exe"
+$VSSetupExe = Join-Path $env:USERPROFILE "Downloads\Programs\VisualStudioSetup.exe"
 $EpicLauncherExe = "C:\Program Files (x86)\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe"
 $LauncherManifest = "C:\ProgramData\Epic\UnrealEngineLauncher\LauncherInstalled.dat"
 $VsWhereExe = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"

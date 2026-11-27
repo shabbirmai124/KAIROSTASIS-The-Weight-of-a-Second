@@ -134,7 +134,10 @@ namespace
 		(void)Outer;
 		if (UMaterialInterface* FallbackBasicMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
 		{
-			return FallbackBasicMat->GetMaterial();
+			if (UMaterial* ResolvedMat = FallbackBasicMat->GetMaterial())
+			{
+				return ResolvedMat;
+			}
 		}
 		return UMaterial::GetDefaultMaterial(MD_Surface);
 #endif
@@ -337,7 +340,10 @@ namespace
 		(void)bEmissiveAccent;
 		if (UMaterialInterface* FallbackBasicMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
 		{
-			return FallbackBasicMat->GetMaterial();
+			if (UMaterial* ResolvedMat = FallbackBasicMat->GetMaterial())
+			{
+				return ResolvedMat;
+			}
 		}
 		return UMaterial::GetDefaultMaterial(MD_Surface);
 #endif
@@ -359,6 +365,11 @@ UMaterialInstanceDynamic* FKairoMaterialFactory::CreatePBRTemporalSurface(UObjec
 		const FKairoPBRTextureSet BaseSet = FKairoProceduralTextureLib::GenerateSurfaceTextureSet(GetTransientPackage(), SurfaceKind, 1024);
 		const FKairoPBRTextureSet RustSet = FKairoProceduralTextureLib::GenerateSurfaceTextureSet(GetTransientPackage(), EKairoSurfaceKind::OxidizedRust, 1024);
 		MasterMat = BuildProceduralMasterMaterial(GetTransientPackage(), SurfaceKind, BaseSet, RustSet, false);
+	}
+
+	if (!MasterMat)
+	{
+		return nullptr;
 	}
 
 	UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(MasterMat, SafeOuter);
@@ -396,6 +407,11 @@ UMaterialInstanceDynamic* FKairoMaterialFactory::CreateEmissiveAccentMaterial(UO
 		MasterMat = BuildProceduralMasterMaterial(GetTransientPackage(), EKairoSurfaceKind::StasisFrost, FrostSet, FrostSet, true);
 	}
 
+	if (!MasterMat)
+	{
+		return nullptr;
+	}
+
 	UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(MasterMat, SafeOuter);
 	if (MID)
 	{
@@ -409,6 +425,10 @@ UMaterialInstanceDynamic* FKairoMaterialFactory::CreateTemporalFieldShellMateria
 {
 	UObject* SafeOuter = Outer ? Outer : GetTransientPackage();
 	UMaterial* MasterMat = BuildTranslucentFresnelShellMaster(GetTransientPackage());
+	if (!MasterMat)
+	{
+		return nullptr;
+	}
 	UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(MasterMat, SafeOuter);
 	if (MID)
 	{

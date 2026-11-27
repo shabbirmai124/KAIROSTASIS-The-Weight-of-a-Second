@@ -61,6 +61,25 @@ UPhaseResonatorComponent::UPhaseResonatorComponent()
 	BeamImpactOrbMesh->SetWorldScale3D(FVector(0.45));
 	BeamImpactOrbMesh->SetVisibility(false);
 
+	SecondaryBeamMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SecondaryBeamMesh"));
+	SecondaryBeamMesh->SetupAttachment(this);
+	SecondaryBeamMesh->SetUsingAbsoluteLocation(true);
+	SecondaryBeamMesh->SetUsingAbsoluteRotation(true);
+	SecondaryBeamMesh->SetUsingAbsoluteScale(true);
+	SecondaryBeamMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SecondaryBeamMesh->SetCastShadow(false);
+	SecondaryBeamMesh->SetVisibility(false);
+
+	SecondaryImpactOrbMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SecondaryImpactOrbMesh"));
+	SecondaryImpactOrbMesh->SetupAttachment(this);
+	SecondaryImpactOrbMesh->SetUsingAbsoluteLocation(true);
+	SecondaryImpactOrbMesh->SetUsingAbsoluteRotation(true);
+	SecondaryImpactOrbMesh->SetUsingAbsoluteScale(true);
+	SecondaryImpactOrbMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SecondaryImpactOrbMesh->SetCastShadow(false);
+	SecondaryImpactOrbMesh->SetWorldScale3D(FVector(0.38));
+	SecondaryImpactOrbMesh->SetVisibility(false);
+
 	HarmonicBubbleDomeMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HarmonicBubbleDomeMesh"));
 	HarmonicBubbleDomeMesh->SetupAttachment(this);
 	HarmonicBubbleDomeMesh->SetUsingAbsoluteLocation(true);
@@ -80,12 +99,14 @@ UPhaseResonatorComponent::UPhaseResonatorComponent()
 	{
 		ModeDialRingMesh->SetStaticMesh(CylFinder.Object);
 		ResonatorBeamMesh->SetStaticMesh(CylFinder.Object);
+		SecondaryBeamMesh->SetStaticMesh(CylFinder.Object);
 	}
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereFinder(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	if (SphereFinder.Succeeded())
 	{
 		CapacitorCoreMesh->SetStaticMesh(SphereFinder.Object);
 		BeamImpactOrbMesh->SetStaticMesh(SphereFinder.Object);
+		SecondaryImpactOrbMesh->SetStaticMesh(SphereFinder.Object);
 		HarmonicBubbleDomeMesh->SetStaticMesh(SphereFinder.Object);
 	}
 
@@ -137,6 +158,14 @@ void UPhaseResonatorComponent::BeginPlay()
 	{
 		BeamImpactOrbMesh->SetMaterial(0, BeamMaterial);
 	}
+	if (SecondaryBeamMesh && BeamMaterial)
+	{
+		SecondaryBeamMesh->SetMaterial(0, BeamMaterial);
+	}
+	if (SecondaryImpactOrbMesh && BeamMaterial)
+	{
+		SecondaryImpactOrbMesh->SetMaterial(0, BeamMaterial);
+	}
 
 	BubbleShellMaterial = FKairoMaterialFactory::CreateTemporalFieldShellMaterial(this, FLinearColor(0.22f, 0.96f, 0.62f, 1.0f), 0.32f, 2.5f);
 	if (HarmonicBubbleDomeMesh && BubbleShellMaterial)
@@ -153,6 +182,7 @@ void UPhaseResonatorComponent::BeginPlay()
 void UPhaseResonatorComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	ClearBeamZone();
+	ClearSecondaryBeamZone();
 	UpdateHarmonicBubbleZone(false);
 	Super::EndPlay(EndPlayReason);
 }
@@ -166,6 +196,10 @@ void UPhaseResonatorComponent::SetMode(EPhaseResonatorMode InMode)
 
 	ActiveMode = InMode;
 	ClearBeamZone();
+	if (ActiveMode != EPhaseResonatorMode::StasisLock)
+	{
+		ClearSecondaryBeamZone();
+	}
 
 	const FLinearColor ModeColor = GetModeIndicatorColor(ActiveMode);
 	if (EmitterMaterial)
@@ -249,6 +283,7 @@ void UPhaseResonatorComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 		ClearBeamZone();
 	}
 
+	UpdateSecondaryStasisTarget(DeltaTime);
 	UpdateGauntletVisuals(DeltaTime, bBeamActive, bBubbleActive);
 
 	if (EmitterGlowLight)
@@ -394,6 +429,34 @@ void UPhaseResonatorComponent::UpdateGauntletVisuals(float DeltaTime, bool bBeam
 		}
 	}
 
+	// Visible secondary stasis tether beam when Dual-Beam Stasis holds a second target simultaneously
+	if (SecondaryBeamMesh && SecondaryImpactOrbMesh)
+	{
+		if (HasActiveSecondaryStasis() && ActiveMode == EPhaseResonatorMode::StasisLock)
+		{
+			const FVector StartPos = CapacitorCoreMesh ? CapacitorCoreMesh->GetComponentLocation() : GetComponentLocation();
+			const FVector SecondaryPos = LockedSecondaryTarget->GetActorLocation();
+			const FVector DeltaVec = SecondaryPos - StartPos;
+			const double LengthCm = FMath::Max(10.0, DeltaVec.Size());
+			const FVector MidPos = (StartPos + SecondaryPos) * 0.5;
+			const FRotator BeamRot = FRotationMatrix::MakeFromZ(DeltaVec.GetSafeNormal()).Rotator();
+			const float RadiusScale = 0.032f + 0.010f * FMath::Sin(PulseClock * 26.0f + 1.2f);
+
+			SecondaryBeamMesh->SetVisibility(true);
+			SecondaryBeamMesh->SetWorldLocationAndRotation(MidPos, BeamRot);
+			SecondaryBeamMesh->SetWorldScale3D(FVector(static_cast<double>(RadiusScale), static_cast<double>(RadiusScale), LengthCm / 100.0));
+
+			SecondaryImpactOrbMesh->SetVisibility(true);
+			SecondaryImpactOrbMesh->SetWorldLocation(SecondaryPos);
+			SecondaryImpactOrbMesh->SetWorldScale3D(FVector(0.38 + 0.10 * static_cast<double>(FMath::Sin(PulseClock * 16.0f))));
+		}
+		else
+		{
+			SecondaryBeamMesh->SetVisibility(false);
+			SecondaryImpactOrbMesh->SetVisibility(false);
+		}
+	}
+
 	// Visible Harmonic Bubble translucent dome smoothly expands around player
 	BubbleVisualAlpha = FMath::FInterpTo(BubbleVisualAlpha, bBubbleActive ? 1.0f : 0.0f, DeltaTime, 10.0f);
 	if (HarmonicBubbleDomeMesh)
@@ -491,11 +554,21 @@ void UPhaseResonatorComponent::FireResonatorBeam(const FVector& TraceStart, cons
 	{
 		if (UChronoPhysicsComponent* ChronoComp = PrimaryHitActor->FindComponentByClass<UChronoPhysicsComponent>())
 		{
+			if (ActiveMode == EPhaseResonatorMode::StasisLock && CachedUpgrades.bDualBeamStasisUnlocked)
+			{
+				AActor* PreviousPrimary = LockedPrimaryTarget.Get();
+				if (IsValid(PreviousPrimary) && PreviousPrimary != PrimaryHitActor)
+				{
+					LockedSecondaryTarget = PreviousPrimary;
+					SecondaryStasisRemaining = 8.0f;
+				}
+				LockedPrimaryTarget = PrimaryHitActor;
+			}
 			ChronoComp->ApplyResonatorOverride(ZoneScale, OverrideDuration);
 		}
 	}
 
-	if (ActiveMode == EPhaseResonatorMode::StasisLock && CachedUpgrades.bDualBeamStasisUnlocked)
+	if (ActiveMode == EPhaseResonatorMode::StasisLock && CachedUpgrades.bDualBeamStasisUnlocked && !LockedSecondaryTarget.IsValid())
 	{
 		const double DualRadiusSq = FMath::Square(static_cast<double>(ZoneRadius));
 		for (TActorIterator<AActor> It(World); It; ++It)
@@ -509,6 +582,8 @@ void UPhaseResonatorComponent::FireResonatorBeam(const FVector& TraceStart, cons
 			{
 				if (UChronoPhysicsComponent* SecondaryChrono = Candidate->FindComponentByClass<UChronoPhysicsComponent>())
 				{
+					LockedSecondaryTarget = Candidate;
+					SecondaryStasisRemaining = 6.0f;
 					SecondaryChrono->ApplyResonatorOverride(ZoneScale, OverrideDuration);
 					break;
 				}
@@ -525,6 +600,50 @@ void UPhaseResonatorComponent::FireResonatorBeam(const FVector& TraceStart, cons
 		else
 		{
 			EntropySys->UpdateTemporalZone(ActiveBeamZoneId, LastBeamImpactPoint, ZoneRadius, ZoneScale);
+		}
+	}
+}
+
+void UPhaseResonatorComponent::UpdateSecondaryStasisTarget(float DeltaTime)
+{
+	if (!CachedUpgrades.bDualBeamStasisUnlocked || ActiveMode != EPhaseResonatorMode::StasisLock || bIsOverheated)
+	{
+		ClearSecondaryBeamZone();
+		return;
+	}
+
+	AActor* SecondaryActor = LockedSecondaryTarget.Get();
+	if (!IsValid(SecondaryActor) || SecondaryStasisRemaining <= 0.0f)
+	{
+		ClearSecondaryBeamZone();
+		return;
+	}
+
+	SecondaryStasisRemaining = FMath::Max(0.0f, SecondaryStasisRemaining - DeltaTime);
+	if (SecondaryStasisRemaining <= 0.0f)
+	{
+		ClearSecondaryBeamZone();
+		return;
+	}
+
+	if (UChronoPhysicsComponent* SecondaryChrono = SecondaryActor->FindComponentByClass<UChronoPhysicsComponent>())
+	{
+		SecondaryChrono->ApplyResonatorOverride(0.0f, 0.35f);
+	}
+
+	if (UWorld* World = GetWorld())
+	{
+		if (UEntropyWorldSubsystem* EntropySys = World->GetSubsystem<UEntropyWorldSubsystem>())
+		{
+			const FVector SecondaryPos = SecondaryActor->GetActorLocation();
+			if (ActiveSecondaryBeamZoneId == INDEX_NONE)
+			{
+				ActiveSecondaryBeamZoneId = EntropySys->RegisterTemporalZone(SecondaryPos, 210.0f, 0.0f, 20, 45.0f);
+			}
+			else
+			{
+				EntropySys->UpdateTemporalZone(ActiveSecondaryBeamZoneId, SecondaryPos, 210.0f, 0.0f);
+			}
 		}
 	}
 }
@@ -573,6 +692,23 @@ void UPhaseResonatorComponent::ClearBeamZone()
 		}
 	}
 	ActiveBeamZoneId = INDEX_NONE;
+}
+
+void UPhaseResonatorComponent::ClearSecondaryBeamZone()
+{
+	if (ActiveSecondaryBeamZoneId != INDEX_NONE)
+	{
+		if (UWorld* World = GetWorld())
+		{
+			if (UEntropyWorldSubsystem* EntropySys = World->GetSubsystem<UEntropyWorldSubsystem>())
+			{
+				EntropySys->RemoveTemporalZone(ActiveSecondaryBeamZoneId);
+			}
+		}
+		ActiveSecondaryBeamZoneId = INDEX_NONE;
+	}
+	LockedSecondaryTarget.Reset();
+	SecondaryStasisRemaining = 0.0f;
 }
 
 FLinearColor UPhaseResonatorComponent::GetModeIndicatorColor(EPhaseResonatorMode Mode) const
